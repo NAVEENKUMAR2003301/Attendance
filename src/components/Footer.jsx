@@ -1,6 +1,6 @@
 import React from "react";
 
-const CONTACT_URL = "https://portfolio-hhdd.vercel.app/admin";
+const CONTACT_URL = "https://portfolio-hhdd.vercel.app/";
 
 export default function Footer() {
   return (

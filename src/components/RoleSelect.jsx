@@ -2,7 +2,7 @@ import React from "react";
 
 export default function RoleSelect({ onSelect }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4">
+    <div className="flex-1 flex flex-col items-center justify-center px-4">
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-6xl font-bold text-cyan-800 drop-shadow-sm">
           Attendance Portal

@@ -128,7 +128,7 @@ export default function EmployeePortal({ onBack }) {
   const step = !selected ? 0 : !verified ? 1 : !record.checkIn ? 2 : !record.checkOut ? 3 : 4;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div className="flex-1 flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-xl">
         {/* Back */}
         <button

@@ -4,6 +4,7 @@ import RoleSelect from "./components/RoleSelect";
 import EmployeePortal from "./components/EmployeePortal";
 import AdminLogin from "./components/AdminLogin";
 import AdminDashboard from "./components/AdminDashboard";
+import Footer from "./components/Footer";
 import {
   seedEmployeesIfEmpty,
   seedConfigIfEmpty,
@@ -73,15 +74,18 @@ export default function App() {
 
   return (
     <WaterBackground>
-      {page === PAGES.ROLE && <RoleSelect onSelect={handleRoleSelect} />}
-      {page === PAGES.EMPLOYEE && <EmployeePortal onBack={goHome} />}
-      {page === PAGES.ADMIN_LOGIN && (
-        <AdminLogin
-          onSuccess={() => setPage(PAGES.ADMIN_DASH)}
-          onBack={goHome}
-        />
-      )}
-      {page === PAGES.ADMIN_DASH && <AdminDashboard onBack={goHome} />}
+      <div className="min-h-screen flex flex-col">
+        {page === PAGES.ROLE && <RoleSelect onSelect={handleRoleSelect} />}
+        {page === PAGES.EMPLOYEE && <EmployeePortal onBack={goHome} />}
+        {page === PAGES.ADMIN_LOGIN && (
+          <AdminLogin
+            onSuccess={() => setPage(PAGES.ADMIN_DASH)}
+            onBack={goHome}
+          />
+        )}
+        {page === PAGES.ADMIN_DASH && <AdminDashboard onBack={goHome} />}
+        <Footer />
+      </div>
     </WaterBackground>
   );
 }

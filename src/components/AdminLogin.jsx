@@ -19,7 +19,7 @@ export default function AdminLogin({ onSuccess, onBack }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="flex-1 flex items-center justify-center px-4">
       <form
         onSubmit={handleSubmit}
         className={`bg-white/70 backdrop-blur-md border border-cyan-200 rounded-3xl shadow-2xl p-8 w-full max-w-md ${

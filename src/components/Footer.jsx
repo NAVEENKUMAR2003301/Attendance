@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="w-full px-4 py-5 flex justify-center">
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-white/75 backdrop-blur-md border border-white/70 rounded-2xl shadow-lg px-5 py-3 text-sm text-center">
         <span className="text-cyan-800 font-medium">
-          For more projects, get in touch
+          For more projects, get in touch*
         </span>
         <a
           href={CONTACT_URL}

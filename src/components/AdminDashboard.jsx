@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Icon from "./Icon";
 import {
   subscribeEmployees,
   subscribeAttendance,
@@ -164,12 +165,12 @@ export default function AdminDashboard({ onBack }) {
   );
 
   return (
-    <div className="flex-1 px-4 py-8">
+    <div className="flex-1 px-3 sm:px-4 py-6 sm:py-8 animate-fade">
       <div className="max-w-7xl mx-auto">
         {/* ============ HEADER ============ */}
         <button
           onClick={onBack}
-          className="group mb-6 inline-flex items-center gap-2 text-cyan-700 hover:text-cyan-900 font-semibold text-sm transition"
+          className="group mb-6 inline-flex items-center gap-2 text-muted hover:text-ink font-semibold text-sm transition"
         >
           <span className="group-hover:-translate-x-1 transition-transform inline-block">
             ←
@@ -177,18 +178,18 @@ export default function AdminDashboard({ onBack }) {
           Logout
         </button>
 
-        <div className="relative bg-white/70 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-[0_20px_60px_-15px_rgba(8,145,178,0.35)] overflow-hidden mb-6">
-          <div className="h-1.5 w-full bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400" />
-          <div className="px-8 py-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="relative bg-surface/70 backdrop-blur-xl border border-line rounded-[2rem] shadow-[0_20px_60px_-15px_rgba(10,14,50,0.35)] overflow-hidden mb-6">
+          <div className="goldbar" />
+          <div className="px-5 sm:px-8 py-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-cyan-500/30">
-                🛡️
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white text-2xl shadow-lg shadow-black/15">
+                <Icon name="shield" className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold text-cyan-900 tracking-tight">
+                <h1 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">
                   Admin Dashboard
                 </h1>
-                <p className="text-cyan-700/80 text-sm font-medium">
+                <p className="text-muted text-sm font-medium">
                   {new Date(date).toLocaleDateString("en-IN", {
                     weekday: "long",
                     day: "numeric",
@@ -198,9 +199,9 @@ export default function AdminDashboard({ onBack }) {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 bg-white/70 border border-cyan-200/70 rounded-2xl px-4 py-2 shadow-sm">
+            <div className="flex items-center gap-2 bg-surface/70 border border-line rounded-2xl px-4 py-2 shadow-sm">
               <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-              <span className="text-cyan-900 font-semibold text-sm">
+              <span className="text-ink font-semibold text-sm">
                 Live Sync
               </span>
             </div>
@@ -209,55 +210,55 @@ export default function AdminDashboard({ onBack }) {
 
         {/* ============ DUPLICATE WARNING ============ */}
         {duplicateList.length > 0 && (
-          <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl px-5 py-3 flex items-center gap-3 flex-wrap">
+          <div className="mb-6 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-2xl px-5 py-3 flex items-center gap-3 flex-wrap">
             <span className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold shadow">
               !
             </span>
             <div className="flex-1 min-w-[200px]">
-              <div className="text-sm font-bold text-amber-900">
+              <div className="text-sm font-bold text-amber-900 dark:text-amber-300">
                 {duplicateList.length} duplicate employee
                 {duplicateList.length !== 1 ? "s" : ""} detected
               </div>
-              <div className="text-xs text-amber-700">
+              <div className="text-xs text-amber-700 dark:text-amber-300">
                 Duplicate names:{" "}
                 {[...new Set(duplicateList.map((d) => d.name))].join(", ")}
               </div>
             </div>
             <button
               onClick={handleRemoveDupes}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold text-sm shadow-lg hover:scale-105 transition"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-700 text-white font-semibold text-sm shadow-lg hover:scale-105 transition"
             >
-              🧹 Clean Now
+              Clean now
             </button>
           </div>
         )}
 
         {/* ============ STAT CARDS ============ */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-4 [&>*]:animate-rise [&>*:nth-child(2)]:[animation-delay:80ms] [&>*:nth-child(3)]:[animation-delay:160ms] [&>*:nth-child(4)]:[animation-delay:240ms]">
           <StatCard
             label={pocFilter === "all" ? "Total Employees" : `${pocFilter} Team`}
             value={totalEmp}
-            icon="👥"
+            icon={<Icon name="users" />}
             color="cyan"
           />
           <StatCard
             label="Present"
             value={presentCount}
-            icon="✅"
+            icon={<Icon name="check" />}
             color="emerald"
             onClick={() => setStatFilter("Present")}
           />
           <StatCard
             label="Working"
             value={workingCount}
-            icon="⏳"
+            icon={<Icon name="clock" />}
             color="amber"
             onClick={() => setStatFilter("Working")}
           />
           <StatCard
             label="Absent"
             value={absentCount}
-            icon="❌"
+            icon={<Icon name="cross" />}
             color="rose"
             onClick={() => setStatFilter("Absent")}
           />
@@ -265,10 +266,10 @@ export default function AdminDashboard({ onBack }) {
 
         {/* ============ POC FILTER CHIPS ============ */}
         {pocList.length > 0 && (
-          <div className="bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl shadow-lg p-4 mb-4">
+          <div className="bg-surface/70 backdrop-blur-xl border border-line rounded-2xl shadow-lg p-4 mb-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-bold text-cyan-700 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="text-base">👥</span>
+              <span className="text-xs font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
+                <Icon name="users" />
                 POC:
               </span>
               <PocChip
@@ -291,48 +292,48 @@ export default function AdminDashboard({ onBack }) {
         )}
 
         {/* ============ TOOLBAR ============ */}
-        <div className="bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl shadow-lg p-4 mb-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 bg-white/70 border border-cyan-200 rounded-xl px-3 py-2">
-              <span className="text-cyan-700 text-sm font-semibold">📅 Date</span>
+        <div className="bg-surface/70 backdrop-blur-xl border border-line rounded-2xl shadow-lg p-4 mb-4">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
+            <div className="col-span-2 flex items-center gap-2 bg-surface/70 border border-line rounded-xl px-3 py-2">
+              <span className="text-muted text-sm font-semibold inline-flex items-center gap-1.5"><Icon name="calendar" /> Date</span>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="bg-transparent text-cyan-900 font-semibold focus:outline-none text-sm"
+                className="bg-transparent text-ink font-semibold focus:outline-none text-sm"
               />
             </div>
 
-            <div className="flex-1 min-w-[180px] relative">
+            <div className="col-span-2 flex-1 min-w-[180px] relative">
               <input
                 type="text"
-                placeholder="🔍 Search employee..."
+                placeholder="Search employee..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full px-4 py-2 pl-10 rounded-xl border border-cyan-200 bg-white/70 text-cyan-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-400 transition-all text-sm"
+                className="w-full px-4 py-2 pl-10 rounded-xl border border-line bg-surface/70 text-ink focus:outline-none focus:ring-2 focus:ring-gold/25 focus:border-gold transition-all text-sm"
               />
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-cyan-500">
-                🔍
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                <Icon name="search" />
               </span>
             </div>
 
             <ToolbarButton
               onClick={() => setShowAdd(true)}
-              icon="➕"
+              icon={<Icon name="plus" />}
               label="Add"
-              color="from-cyan-500 to-blue-600"
+              color="from-brand to-brand2"
             />
             <ToolbarButton
               onClick={() => setShowSettings(true)}
-              icon="⚙️"
+              icon={<Icon name="gear" />}
               label="Times"
-              color="from-amber-500 to-orange-500"
+              color="from-amber-500 to-amber-700"
             />
             <ToolbarButton
               onClick={() => fileRef.current?.click()}
-              icon="⬆️"
+              icon={<Icon name="upload" />}
               label="Import"
-              color="from-emerald-500 to-teal-600"
+              color="from-emerald-500 to-emerald-700"
             />
             <input
               ref={fileRef}
@@ -343,29 +344,29 @@ export default function AdminDashboard({ onBack }) {
             />
             <ToolbarButton
               onClick={() => setShowExport(true)}
-              icon="⬇️"
+              icon={<Icon name="download" />}
               label="Export"
-              color="from-indigo-500 to-purple-600"
+              color="from-brand to-brand2"
             />
             <ToolbarButton
               onClick={() => setShowCleanup(true)}
-              icon="🧹"
+              icon={<Icon name="trash" />}
               label="Clean"
-              color="from-rose-500 to-pink-600"
+              color="from-rose-500 to-rose-700"
             />
             {duplicateList.length > 0 && (
               <ToolbarButton
                 onClick={handleRemoveDupes}
-                icon="⚠️"
+                icon={<Icon name="alert" />}
                 label={`Dupes (${duplicateList.length})`}
                 color="from-amber-500 to-rose-500"
               />
             )}
           </div>
 
-          <div className="mt-4 pt-4 border-t border-cyan-100 flex flex-wrap gap-4 text-xs">
-            <div className="flex items-center gap-2 text-cyan-800">
-              <span className="w-2 h-2 rounded-full bg-cyan-500" />
+          <div className="mt-4 pt-4 border-t border-line flex flex-wrap gap-4 text-xs">
+            <div className="flex items-center gap-2 text-ink">
+              <span className="w-2 h-2 rounded-full bg-brand" />
               <span className="font-semibold uppercase tracking-wider">
                 Check-In
               </span>
@@ -374,8 +375,8 @@ export default function AdminDashboard({ onBack }) {
                 {prettyTime(config.checkInEnd)}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-blue-800">
-              <span className="w-2 h-2 rounded-full bg-blue-500" />
+            <div className="flex items-center gap-2 text-ink">
+              <span className="w-2 h-2 rounded-full bg-brand" />
               <span className="font-semibold uppercase tracking-wider">
                 Check-Out
               </span>
@@ -388,11 +389,11 @@ export default function AdminDashboard({ onBack }) {
         </div>
 
         {/* ============ TABLE ============ */}
-        <div className="bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-surface/70 backdrop-blur-xl border border-line rounded-2xl shadow-xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
+            <table className="rtable w-full text-left">
               <thead>
-                <tr className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white">
+                <tr className="btn-primary text-white">
                   <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
                     #
                   </th>
@@ -431,22 +432,22 @@ export default function AdminDashboard({ onBack }) {
                       : "Absent";
                   const badge =
                     status === "Present"
-                      ? "bg-emerald-100 text-emerald-700 border-emerald-200"
+                      ? "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
                       : status === "Working"
-                      ? "bg-amber-100 text-amber-700 border-amber-200"
-                      : "bg-rose-100 text-rose-700 border-rose-200";
+                      ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30"
+                      : "bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30";
 
                   return (
                     <tr
                       key={empObj.id || emp}
-                      className="border-t border-cyan-100/60 hover:bg-cyan-50/50 transition"
+                      className="border-t border-line hover:bg-subtle/50 transition"
                     >
-                      <td className="px-4 py-4 text-cyan-600/80 text-sm tabular-nums">
+                      <td className="px-4 py-4 text-muted text-sm tabular-nums hide-sm">
                         {i + 1}
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="px-4 py-4 wide">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white font-bold text-xs shadow-sm">
                             {emp
                               .split(" ")
                               .filter(Boolean)
@@ -455,13 +456,13 @@ export default function AdminDashboard({ onBack }) {
                               .slice(0, 2)
                               .toUpperCase()}
                           </div>
-                          <span className="font-semibold text-cyan-900">
+                          <span className="font-semibold text-ink">
                             {emp}
                           </span>
                         </div>
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-label="Employee ID" className="px-4 py-4">
                         <button
                           onClick={async () => {
                             const suggested = generateNextEmpId(
@@ -483,17 +484,17 @@ export default function AdminDashboard({ onBack }) {
                               );
                             }
                           }}
-                          className="group px-3 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 font-mono text-xs font-bold hover:bg-cyan-100 hover:border-cyan-300 transition"
+                          className="group px-3 py-1.5 rounded-lg bg-subtle border border-line text-ink font-mono text-xs font-bold hover:bg-subtle hover:border-line transition"
                           title="Click to edit Employee ID"
                         >
                           {empObj.empId || "—"}
                           <span className="ml-1.5 opacity-40 group-hover:opacity-100 transition">
-                            ✏️
+                            <Icon name="edit" className="inline w-3.5 h-3.5" />
                           </span>
                         </button>
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-label="POC" className="px-4 py-4">
                         <button
                           onClick={async () => {
                             const newPoc = window.prompt(
@@ -511,19 +512,19 @@ export default function AdminDashboard({ onBack }) {
                           }}
                           className={`group px-3 py-1.5 rounded-lg border text-xs font-semibold transition inline-flex items-center gap-1.5 ${
                             empObj.poc
-                              ? "bg-cyan-50 border-cyan-200 text-cyan-800 hover:bg-cyan-100"
-                              : "bg-slate-50 border-dashed border-slate-200 text-slate-400 hover:bg-slate-100"
+                              ? "bg-subtle border-line text-ink hover:bg-subtle"
+                              : "bg-subtle border-dashed border-line text-muted hover:bg-subtle"
                           }`}
                           title="Click to edit POC"
                         >
-                          {empObj.poc ? <>👤 {empObj.poc}</> : <>+ POC</>}
+                          {empObj.poc || "+ POC"}
                           <span className="opacity-40 group-hover:opacity-100 transition">
-                            ✏️
+                            <Icon name="edit" className="inline w-3.5 h-3.5" />
                           </span>
                         </button>
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-label="Check in" className="px-4 py-4">
                         {editing?.employee === emp &&
                         editing.field === "checkIn" ? (
                           <div className="flex gap-1 items-center">
@@ -531,18 +532,18 @@ export default function AdminDashboard({ onBack }) {
                               type="time"
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
-                              className="px-2 py-1 border-2 border-cyan-300 rounded-lg text-sm focus:outline-none focus:border-cyan-500"
+                              className="px-2 py-1 border-2 border-line rounded-lg text-sm focus:outline-none focus:border-gold"
                               autoFocus
                             />
                             <button
                               onClick={saveEdit}
-                              className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-200 font-bold transition"
+                              className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 font-bold transition"
                             >
                               ✓
                             </button>
                             <button
                               onClick={() => setEditing(null)}
-                              className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 hover:bg-rose-200 font-bold transition"
+                              className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-500/25 font-bold transition"
                             >
                               ✕
                             </button>
@@ -552,8 +553,8 @@ export default function AdminDashboard({ onBack }) {
                             onClick={() => startEdit(emp, "checkIn")}
                             className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
                               rec.checkIn
-                                ? "text-cyan-800 bg-cyan-50 hover:bg-cyan-100 border border-cyan-200"
-                                : "text-slate-400 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-200"
+                                ? "text-ink bg-subtle hover:bg-subtle border border-line"
+                                : "text-muted bg-subtle hover:bg-subtle border border-dashed border-line"
                             }`}
                           >
                             {prettyTime(rec.checkIn)}
@@ -561,7 +562,7 @@ export default function AdminDashboard({ onBack }) {
                         )}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-label="Check out" className="px-4 py-4">
                         {editing?.employee === emp &&
                         editing.field === "checkOut" ? (
                           <div className="flex gap-1 items-center">
@@ -569,18 +570,18 @@ export default function AdminDashboard({ onBack }) {
                               type="time"
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
-                              className="px-2 py-1 border-2 border-blue-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"
+                              className="px-2 py-1 border-2 border-line rounded-lg text-sm focus:outline-none focus:border-gold"
                               autoFocus
                             />
                             <button
                               onClick={saveEdit}
-                              className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 hover:bg-emerald-200 font-bold transition"
+                              className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-500/25 font-bold transition"
                             >
                               ✓
                             </button>
                             <button
                               onClick={() => setEditing(null)}
-                              className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 hover:bg-rose-200 font-bold transition"
+                              className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-500/25 font-bold transition"
                             >
                               ✕
                             </button>
@@ -590,8 +591,8 @@ export default function AdminDashboard({ onBack }) {
                             onClick={() => startEdit(emp, "checkOut")}
                             className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
                               rec.checkOut
-                                ? "text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200"
-                                : "text-slate-400 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-200"
+                                ? "text-ink bg-subtle hover:bg-subtle border border-line"
+                                : "text-muted bg-subtle hover:bg-subtle border border-dashed border-line"
                             }`}
                           >
                             {prettyTime(rec.checkOut)}
@@ -599,30 +600,31 @@ export default function AdminDashboard({ onBack }) {
                         )}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-label="Status" className="px-4 py-4">
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badge}`}
                         >
-                          {status === "Present" && "🟢"}
-                          {status === "Working" && "🟡"}
-                          {status === "Absent" && "🔴"}
+                          
+                          
+                          
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
                           {status}
                         </span>
                       </td>
 
-                      <td className="px-4 py-4 text-right">
+                      <td className="px-4 py-4 text-right wide">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setReportEmployee(emp)}
-                            className="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 hover:bg-indigo-100 text-xs font-semibold transition"
+                            className="px-3 py-1.5 rounded-lg bg-subtle border border-line text-muted hover:bg-subtle text-xs font-semibold transition"
                           >
-                            📊 Report
+                            Report
                           </button>
                           <button
                             onClick={() => handleDelete(empObj.id, emp)}
-                            className="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold transition"
+                            className="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25 text-xs font-semibold transition"
                           >
-                            🗑 Delete
+                            Delete
                           </button>
                         </div>
                       </td>
@@ -632,8 +634,8 @@ export default function AdminDashboard({ onBack }) {
 
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="text-center py-12 text-cyan-600">
-                      <div className="text-4xl mb-2 opacity-60">🔍</div>
+                    <td colSpan="8" className="wide text-center py-12 text-muted">
+                      <div className="mb-2 opacity-60"><Icon name="search" className="w-10 h-10" /></div>
                       <div className="font-semibold">
                         {uniqueEmployees.length === 0
                           ? "No employees yet. Click 'Add' to begin."
@@ -649,8 +651,8 @@ export default function AdminDashboard({ onBack }) {
           </div>
         </div>
 
-        <p className="text-center text-xs text-cyan-700/70 mt-6">
-          🔴 Live — updates from any device appear here instantly
+        <p className="text-center text-xs text-muted mt-6">
+          Live: updates from any device appear here instantly
         </p>
       </div>
 
@@ -711,7 +713,7 @@ export default function AdminDashboard({ onBack }) {
       {/* ============ TOAST ============ */}
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-[fadeIn_0.3s_ease]">
-          <div className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white px-6 py-3 rounded-2xl shadow-2xl shadow-cyan-500/40 flex items-center gap-3 font-semibold">
+          <div className="btn-primary text-white px-6 py-3 rounded-2xl shadow-2xl shadow-black/15 flex items-center gap-3 font-semibold">
             <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
               ✓
             </span>
@@ -727,10 +729,10 @@ export default function AdminDashboard({ onBack }) {
 
 function StatCard({ label, value, icon, color, onClick }) {
   const palettes = {
-    cyan: "from-cyan-500 to-blue-600",
-    emerald: "from-emerald-500 to-teal-600",
-    amber: "from-amber-500 to-orange-500",
-    rose: "from-rose-500 to-pink-600",
+    cyan: "from-brand to-brand2",
+    emerald: "from-emerald-500 to-emerald-700",
+    amber: "from-amber-500 to-amber-700",
+    rose: "from-rose-500 to-rose-700",
   };
   const clickable = !!onClick;
 
@@ -738,9 +740,9 @@ function StatCard({ label, value, icon, color, onClick }) {
     <button
       onClick={onClick}
       disabled={!clickable}
-      className={`group text-left bg-white/70 backdrop-blur-xl border border-white/60 rounded-2xl shadow-lg p-4 flex items-center gap-3 transition-all w-full ${
+      className={`group text-left bg-surface/70 backdrop-blur-xl border border-line rounded-2xl shadow-lg p-4 flex items-center gap-3 transition-all w-full ${
         clickable
-          ? "hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-cyan-300 active:scale-[0.98]"
+          ? "hover:shadow-xl hover:-translate-y-1 cursor-pointer hover:border-line active:scale-[0.98]"
           : "cursor-default"
       }`}
     >
@@ -752,15 +754,15 @@ function StatCard({ label, value, icon, color, onClick }) {
         {icon}
       </div>
       <div className="flex-1">
-        <div className="text-xs text-cyan-700/70 font-semibold uppercase tracking-wider truncate">
+        <div className="text-xs text-muted font-semibold uppercase tracking-wider truncate">
           {label}
         </div>
-        <div className="text-2xl font-bold text-cyan-900 tabular-nums">
-          {value}
+        <div className="text-3xl font-display font-semibold text-ink tabular-nums">
+          <CountUp value={value} />
         </div>
       </div>
       {clickable && (
-        <span className="text-cyan-400/60 text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="text-muted text-xs opacity-0 group-hover:opacity-100 transition-opacity">
           →
         </span>
       )}
@@ -768,14 +770,18 @@ function StatCard({ label, value, icon, color, onClick }) {
   );
 }
 
-function ToolbarButton({ onClick, icon, label, color }) {
+function ToolbarButton({ onClick, icon, label, primary }) {
   return (
     <button
       onClick={onClick}
-      className={`ripple-btn px-4 py-2 rounded-xl bg-gradient-to-r ${color} text-white font-semibold text-sm shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2`}
+      className={`px-4 py-2 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 ${
+        primary
+          ? "btn-primary"
+          : "bg-surface border border-line text-ink hover:border-gold hover:-translate-y-0.5 active:scale-[0.98]"
+      }`}
     >
-      <span>{icon}</span>
-      <span className="hidden sm:inline">{label}</span>
+      <span className={`flex ${primary ? "" : "text-goldink"}`}>{icon}</span>
+      <span>{label}</span>
     </button>
   );
 }
@@ -783,8 +789,8 @@ function ToolbarButton({ onClick, icon, label, color }) {
 function PocChip({ label, active, onClick, color }) {
   const palettes = {
     cyan: active
-      ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30 border-transparent"
-      : "bg-white border-cyan-200 text-cyan-700 hover:bg-cyan-50 hover:border-cyan-300",
+      ? "btn-primary text-white shadow-lg shadow-black/15 border-transparent"
+      : "bg-surface border-line text-muted hover:bg-subtle hover:border-line",
   };
   return (
     <button
@@ -794,4 +800,23 @@ function PocChip({ label, active, onClick, color }) {
       {label}
     </button>
   );
+}
+function CountUp({ value }) {
+  const [shown, setShown] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const start = performance.now();
+    const begin = from.current;
+    let frame;
+    const step = (now) => {
+      const p = Math.min((now - start) / 600, 1);
+      const next = Math.round(begin + (value - begin) * p);
+      from.current = next;
+      setShown(next);
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
 }

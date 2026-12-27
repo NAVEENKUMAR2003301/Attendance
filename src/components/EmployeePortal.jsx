@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Icon from "./Icon";
 import {
   getEmployeeNames,
   getRecord,
@@ -128,12 +129,12 @@ export default function EmployeePortal({ onBack }) {
   const step = !selected ? 0 : !verified ? 1 : !record.checkIn ? 2 : !record.checkOut ? 3 : 4;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 py-10">
+    <div className="flex-1 flex flex-col items-center justify-center px-3 sm:px-4 pt-20 pb-8 animate-rise">
       <div className="w-full max-w-xl">
         {/* Back */}
         <button
           onClick={onBack}
-          className="group mb-6 inline-flex items-center gap-2 text-cyan-700 hover:text-cyan-900 font-semibold text-sm transition"
+          className="group mb-6 inline-flex items-center gap-2 text-muted hover:text-ink font-semibold text-sm transition"
         >
           <span className="group-hover:-translate-x-1 transition-transform inline-block">
             ←
@@ -142,35 +143,35 @@ export default function EmployeePortal({ onBack }) {
         </button>
 
         {/* Card */}
-        <div className="relative bg-white/75 backdrop-blur-2xl border border-white/70 rounded-[2.25rem] shadow-[0_30px_80px_-20px_rgba(8,145,178,0.45)] overflow-hidden">
+        <div className="relative bg-surface/75 backdrop-blur-2xl border border-line rounded-[2.25rem] shadow-[0_30px_80px_-30px_rgba(10,14,50,0.6)]">
           {/* Accent bar */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400" />
+          <div className="goldbar rounded-t-full mx-8" />
 
           {/* Header */}
-          <div className="px-8 pt-8 pb-6">
+          <div className="px-5 sm:px-8 pt-7 pb-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white text-2xl shadow-xl shadow-cyan-500/40">
-                    S
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white text-2xl shadow-xl shadow-black/15">
+                    <Icon name="crown" className="w-7 h-7" />
                   </div>
-                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center">
-                    <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-line flex items-center justify-center">
+                    <span className="w-2 h-2 bg-surface rounded-full animate-pulse" />
                   </span>
                 </div>
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-bold text-cyan-900 tracking-tight">
+                  <h1 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">
                     Employee Portal
                   </h1>
-                  <p className="text-cyan-700/70 text-sm font-medium mt-0.5">
+                  <p className="text-muted text-sm font-medium mt-0.5">
                     {today}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 bg-white/80 border border-cyan-200/70 rounded-2xl px-3.5 py-2 shadow-sm">
-                <span className="text-cyan-500 text-sm">🕒</span>
-                <span className="text-cyan-900 font-bold text-sm tabular-nums">
+              <div className="flex items-center gap-2 bg-surface/80 border border-line rounded-2xl px-3.5 py-2 shadow-sm">
+                <span className="text-goldink text-sm"><Icon name="clock" /></span>
+                <span className="text-ink font-bold text-sm tabular-nums">
                   {now}
                 </span>
               </div>
@@ -183,8 +184,8 @@ export default function EmployeePortal({ onBack }) {
                   key={i}
                   className={`flex-1 h-1.5 rounded-full transition-all duration-500 ${
                     step > i
-                      ? "bg-gradient-to-r from-cyan-400 to-blue-500"
-                      : "bg-cyan-100"
+                      ? "bg-gradient-to-r from-brand to-brand2"
+                      : "bg-subtle"
                   }`}
                 />
               ))}
@@ -192,18 +193,18 @@ export default function EmployeePortal({ onBack }) {
           </div>
 
           {/* Divider */}
-          <div className="h-px bg-gradient-to-r from-transparent via-cyan-100 to-transparent" />
+          <div className="h-px bg-gradient-to-r from-transparent via-subtle to-transparent" />
 
           {/* Body */}
-          <div className="p-8 space-y-6">
+          <div className="p-5 sm:p-8 space-y-6">
             {/* ---------- STEP 1: SEARCH ---------- */}
             <div>
-              <label className="flex items-center gap-2 text-cyan-900 font-bold mb-3 text-xs uppercase tracking-[0.15em]">
+              <label className="flex items-center gap-2 text-ink font-bold mb-3 text-xs uppercase tracking-[0.15em]">
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold transition-colors ${
                     selected
                       ? "bg-emerald-500 text-white"
-                      : "bg-cyan-100 text-cyan-700"
+                      : "bg-subtle text-muted"
                   }`}
                 >
                   {selected ? "✓" : "1"}
@@ -213,8 +214,8 @@ export default function EmployeePortal({ onBack }) {
 
               <div ref={wrapperRef} className="relative">
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-500 pointer-events-none">
-                    🔍
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none">
+                    <Icon name="search" />
                   </span>
                   <input
                     ref={searchRef}
@@ -231,12 +232,12 @@ export default function EmployeePortal({ onBack }) {
                     onFocus={() => setShowDropdown(true)}
                     placeholder="Start typing your name..."
                     autoComplete="off"
-                    className="w-full pl-12 pr-12 py-4 rounded-2xl border-2 border-cyan-100 bg-white/90 text-cyan-900 font-medium placeholder:text-cyan-400/70 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/15 focus:bg-white transition-all hover:border-cyan-200 shadow-sm"
+                    className="w-full pl-12 pr-12 py-4 rounded-2xl border-2 border-line bg-surface/90 text-ink font-medium placeholder:text-muted focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 focus:bg-surface transition-all hover:border-line shadow-sm"
                   />
                   {search && (
                     <button
                       onClick={handleClearSelection}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-cyan-50 hover:bg-rose-50 hover:text-rose-600 text-cyan-600 flex items-center justify-center text-xs font-bold transition"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-subtle hover:bg-rose-50 dark:hover:bg-rose-500/25 hover:text-rose-600 dark:hover:text-rose-300 text-muted flex items-center justify-center text-xs font-bold transition"
                       aria-label="Clear"
                     >
                       ✕
@@ -246,20 +247,20 @@ export default function EmployeePortal({ onBack }) {
 
                 {/* Dropdown */}
                 {showDropdown && (
-                  <div className="absolute z-20 left-0 right-0 mt-2 bg-white/95 backdrop-blur-2xl border border-cyan-100 rounded-2xl shadow-[0_20px_50px_-15px_rgba(8,145,178,0.4)] max-h-72 overflow-y-auto overflow-hidden">
+                  <div className="absolute z-20 left-0 right-0 mt-2 bg-surface/95 backdrop-blur-2xl border border-line rounded-2xl shadow-[0_20px_50px_-15px_rgba(10,14,50,0.4)] max-h-72 overflow-y-auto overflow-hidden">
                     {filteredEmployees.length === 0 ? (
-                      <div className="px-4 py-8 text-center text-cyan-600 text-sm">
-                        <div className="text-3xl mb-2 opacity-60">🔍</div>
+                      <div className="px-4 py-8 text-center text-muted text-sm">
+                        <div className="mb-2 opacity-60"><Icon name="search" className="w-8 h-8" /></div>
                         <div className="font-semibold">
                           No employee found
                         </div>
-                        <div className="text-xs text-cyan-500 mt-1">
+                        <div className="text-xs text-muted mt-1">
                           Try a different name
                         </div>
                       </div>
                     ) : (
                       <>
-                        <div className="px-4 py-2.5 text-[10px] font-bold text-cyan-600 uppercase tracking-wider border-b border-cyan-100/80 sticky top-0 bg-white/95 backdrop-blur z-10">
+                        <div className="px-4 py-2.5 text-[10px] font-bold text-muted uppercase tracking-wider border-b border-line sticky top-0 bg-surface/95 backdrop-blur z-10">
                           {filteredEmployees.length} result
                           {filteredEmployees.length !== 1 ? "s" : ""}
                         </div>
@@ -271,15 +272,15 @@ export default function EmployeePortal({ onBack }) {
                               onClick={() => handleSelectEmployee(name)}
                               className={`w-full text-left px-4 py-3 flex items-center gap-3 transition-all ${
                                 isSelected
-                                  ? "bg-gradient-to-r from-cyan-50 to-blue-50"
-                                  : "hover:bg-cyan-50/60"
+                                  ? "bg-gradient-to-r from-subtle to-subtle"
+                                  : "hover:bg-subtle/60"
                               } ${
                                 idx !== filteredEmployees.length - 1
-                                  ? "border-b border-cyan-50"
+                                  ? "border-b border-line"
                                   : ""
                               }`}
                             >
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-[11px] shadow-sm flex-shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white font-bold text-[11px] shadow-sm flex-shrink-0">
                                 {name
                                   .split(" ")
                                   .filter(Boolean)
@@ -288,7 +289,7 @@ export default function EmployeePortal({ onBack }) {
                                   .slice(0, 2)
                                   .toUpperCase()}
                               </div>
-                              <span className="font-semibold text-cyan-900 text-sm">
+                              <span className="font-semibold text-ink text-sm">
                                 {name}
                               </span>
                               {isSelected && (
@@ -307,16 +308,16 @@ export default function EmployeePortal({ onBack }) {
 
               {/* Selected chip */}
               {selected && !showDropdown && (
-                <div className="mt-3 inline-flex items-center gap-2 bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 rounded-xl px-3 py-2">
+                <div className="mt-3 inline-flex items-center gap-2 bg-gradient-to-r from-emerald-50 dark:from-emerald-500/15 to-subtle border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-2">
                   <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">
                     ✓
                   </span>
-                  <span className="text-xs text-emerald-700 font-bold uppercase tracking-wider">
+                  <span className="text-xs text-emerald-700 dark:text-emerald-300 font-bold uppercase tracking-wider">
                     {selected}
                   </span>
                   <button
                     onClick={handleClearSelection}
-                    className="ml-1 w-5 h-5 rounded-full bg-white hover:bg-rose-100 hover:text-rose-600 text-slate-500 text-[10px] font-bold transition"
+                    className="ml-1 w-5 h-5 rounded-full bg-surface hover:bg-rose-100 dark:hover:bg-rose-500/25 hover:text-rose-600 dark:hover:text-rose-300 text-muted text-[10px] font-bold transition"
                   >
                     ✕
                   </button>
@@ -327,14 +328,14 @@ export default function EmployeePortal({ onBack }) {
             {/* ---------- STEP 2: EMPLOYEE ID ---------- */}
             {selected && !verified && (
               <form onSubmit={handleVerify} className="space-y-3 animate-[fadeIn_0.3s_ease]">
-                <label className="flex items-center gap-2 text-cyan-900 font-bold mb-1 text-xs uppercase tracking-[0.15em]">
-                  <span className="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center text-[11px] font-extrabold">
+                <label className="flex items-center gap-2 text-ink font-bold mb-1 text-xs uppercase tracking-[0.15em]">
+                  <span className="w-6 h-6 rounded-full bg-subtle text-muted flex items-center justify-center text-[11px] font-extrabold">
                     2
                   </span>
                   Enter Your Employee ID
                 </label>
 
-                <div className="flex gap-2.5">
+                <div className="flex flex-col min-[420px]:flex-row gap-2.5">
                   <input
                     type="password"
                     inputMode="numeric"
@@ -346,23 +347,23 @@ export default function EmployeePortal({ onBack }) {
                     }}
                     placeholder="••••"
                     autoFocus
-                    className={`flex-1 px-4 py-4 rounded-2xl border-2 bg-white/90 text-cyan-900 text-center tracking-[0.6em] text-2xl font-extrabold focus:outline-none focus:ring-4 transition-all placeholder:tracking-normal placeholder:text-cyan-300 placeholder:font-normal ${
+                    className={`flex-1 min-w-0 px-4 py-4 rounded-2xl border-2 bg-surface/90 text-ink text-center tracking-[0.6em] text-2xl font-extrabold focus:outline-none focus:ring-4 transition-all placeholder:tracking-normal placeholder:text-muted placeholder:font-normal ${
                       pinError
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/15 bg-rose-50/50"
-                        : "border-cyan-200 focus:border-cyan-500 focus:ring-cyan-500/15"
+                        ? "border-rose-300 dark:border-rose-500/30 focus:border-rose-500 focus:ring-rose-500/15 bg-rose-50/50 dark:bg-rose-500/15"
+                        : "border-line focus:border-gold focus:ring-gold/25"
                     }`}
                   />
                   <button
                     type="submit"
                     disabled={pin.length !== 4 || loading}
-                    className={`px-7 rounded-2xl font-bold shadow-lg transition-all ${
+                    className={`px-7 py-4 rounded-2xl font-bold shadow-lg transition-all ${
                       pin.length === 4
-                        ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:scale-[1.03] active:scale-[0.98]"
-                        : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                        ? "btn-primary text-white shadow-black/15 hover:shadow-black/15 hover:scale-[1.03] active:scale-[0.98]"
+                        : "bg-subtle text-muted cursor-not-allowed"
                     }`}
                   >
                     {loading ? (
-                      <span className="inline-block animate-spin">⏳</span>
+                      <span className="inline-block animate-spin"><Icon name="clock" /></span>
                     ) : (
                       "Verify"
                     )}
@@ -370,7 +371,7 @@ export default function EmployeePortal({ onBack }) {
                 </div>
 
                 {pinError && (
-                  <div className="flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold rounded-xl px-3.5 py-2.5 animate-[fadeIn_0.2s_ease]">
+                  <div className="flex items-center gap-2 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm font-semibold rounded-xl px-3.5 py-2.5 animate-[fadeIn_0.2s_ease]">
                     <span className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                       !
                     </span>
@@ -378,8 +379,8 @@ export default function EmployeePortal({ onBack }) {
                   </div>
                 )}
 
-                <p className="text-[11px] text-cyan-600/80 pt-1">
-                  💡 Enter the <b>last 4 digits</b> of your Employee ID
+                <p className="text-[11px] text-muted pt-1">
+                  Enter the <b>last 4 digits</b> of your Employee ID
                 </p>
               </form>
             )}
@@ -388,7 +389,7 @@ export default function EmployeePortal({ onBack }) {
             {selected && verified && (
               <div className="space-y-6 animate-[fadeIn_0.3s_ease]">
                 {/* Verified badge */}
-                <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-cyan-50 to-emerald-50 px-5 py-4">
+                <div className="relative overflow-hidden rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-gradient-to-r from-emerald-50 dark:from-emerald-500/15 via-subtle to-emerald-50 dark:to-emerald-500/15 px-5 py-4">
                   <div className="flex items-center gap-3">
                     <div className="relative flex-shrink-0">
                       <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-lg font-bold shadow-lg shadow-emerald-500/40">
@@ -397,10 +398,10 @@ export default function EmployeePortal({ onBack }) {
                       <span className="absolute inset-0 rounded-2xl border-2 border-emerald-400 animate-ping opacity-30" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[10px] text-emerald-700 font-bold uppercase tracking-[0.15em]">
+                      <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold uppercase tracking-[0.15em]">
                         Verified Identity
                       </div>
-                      <div className="text-emerald-900 font-bold text-lg truncate">
+                      <div className="text-emerald-900 dark:text-emerald-300 font-bold text-lg truncate">
                         {selected}
                       </div>
                     </div>
@@ -410,14 +411,14 @@ export default function EmployeePortal({ onBack }) {
                 {/* Status cards */}
                 <div className="grid grid-cols-2 gap-3">
                   <StatusCard
-                    icon="🌅"
+                    icon={<Icon name="sun" />}
                     label="Check In"
                     time={prettyTime(record.checkIn)}
                     color="cyan"
                     done={!!record.checkIn}
                   />
                   <StatusCard
-                    icon="🌇"
+                    icon={<Icon name="moon" />}
                     label="Check Out"
                     time={prettyTime(record.checkOut)}
                     color="blue"
@@ -430,8 +431,8 @@ export default function EmployeePortal({ onBack }) {
                   <ActionButton
                     onClick={handleCheckIn}
                     disabled={!canCheckIn}
-                    gradient="from-cyan-500 to-blue-600"
-                    icon="✅"
+                    gradient="from-brand to-brand2"
+                    icon={<Icon name="check" />}
                     label="Check In Now"
                     helper={
                       canCheckIn
@@ -445,8 +446,8 @@ export default function EmployeePortal({ onBack }) {
                   <ActionButton
                     onClick={handleCheckOut}
                     disabled={!canCheckOut}
-                    gradient="from-blue-500 to-indigo-600"
-                    icon="🚪"
+                    gradient="from-brand to-brand2"
+                    icon={<Icon name="exit" />}
                     label="Check Out Now"
                     helper={
                       canCheckOut
@@ -457,22 +458,22 @@ export default function EmployeePortal({ onBack }) {
                 )}
 
                 {record.checkIn && record.checkOut && (
-                  <div className="relative overflow-hidden text-center bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-500 text-white font-bold rounded-2xl py-5 shadow-xl shadow-emerald-500/30">
+                  <div className="relative overflow-hidden text-center bg-gradient-to-r from-emerald-500 via-gold to-brand2 text-white font-bold rounded-2xl py-5 shadow-xl shadow-emerald-500/30">
                     <div className="absolute inset-0 opacity-20">
-                      <div className="absolute -top-10 -left-10 w-40 h-40 bg-white rounded-full blur-3xl" />
-                      <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-white rounded-full blur-3xl" />
+                      <div className="absolute -top-10 -left-10 w-40 h-40 bg-surface rounded-full blur-3xl" />
+                      <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-surface rounded-full blur-3xl" />
                     </div>
                     <div className="relative flex items-center justify-center gap-3">
-                      <span className="text-2xl">🎉</span>
+                      <span className="text-2xl"><Icon name="crown" /></span>
                       <span>Day Complete — See you tomorrow!</span>
                     </div>
                   </div>
                 )}
 
                 {/* Windows */}
-                <div className="bg-cyan-50/50 border border-cyan-100 rounded-2xl p-5">
-                  <div className="text-[10px] font-bold text-cyan-800 uppercase tracking-[0.15em] mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
+                <div className="bg-subtle/50 border border-line rounded-2xl p-5">
+                  <div className="text-[10px] font-bold text-ink uppercase tracking-[0.15em] mb-3 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand" />
                     Attendance Windows
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -499,14 +500,14 @@ export default function EmployeePortal({ onBack }) {
 
             {/* ---------- EMPTY ---------- */}
             {!selected && (
-              <div className="text-center py-8 text-cyan-600/70">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center text-2xl mb-3">
-                  ^
+              <div className="text-center py-8 text-muted">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-subtle border border-line flex items-center justify-center text-2xl mb-3">
+                  <Icon name="user" className="w-7 h-7" />
                 </div>
                 <p className="text-sm font-semibold">
                   Start typing to search for your name
                 </p>
-                <p className="text-xs text-cyan-500/70 mt-1">
+                <p className="text-xs text-muted mt-1">
                   {employees.length} employees available
                 </p>
               </div>
@@ -515,8 +516,8 @@ export default function EmployeePortal({ onBack }) {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-xs text-cyan-700/70 mt-6 flex items-center justify-center gap-1.5">
-          <span>🔒</span>
+        <p className="text-center text-xs text-muted mt-6 flex items-center justify-center gap-1.5">
+          <Icon name="lock" />
           Securely verified with Employee ID
         </p>
       </div>
@@ -530,22 +531,22 @@ function StatusCard({ icon, label, time, color, done }) {
   const styles =
     color === "cyan"
       ? {
-          bg: "bg-gradient-to-br from-cyan-50 to-cyan-100/60",
-          border: "border-cyan-200/80",
-          text: "text-cyan-900",
-          label: "text-cyan-700",
+          bg: "bg-gradient-to-br from-subtle to-subtle",
+          border: "border-line",
+          text: "text-ink",
+          label: "text-muted",
         }
       : {
-          bg: "bg-gradient-to-br from-blue-50 to-blue-100/60",
-          border: "border-blue-200/80",
-          text: "text-blue-900",
-          label: "text-blue-700",
+          bg: "bg-gradient-to-br from-subtle to-subtle",
+          border: "border-line",
+          text: "text-ink",
+          label: "text-muted",
         };
 
   return (
     <div
       className={`relative rounded-2xl border ${styles.border} ${styles.bg} p-4 transition-all ${
-        done ? "shadow-lg shadow-cyan-500/15" : ""
+        done ? "shadow-lg shadow-black/15" : ""
       }`}
     >
       <div className="flex items-center gap-2 mb-2">
@@ -578,8 +579,8 @@ function ActionButton({ onClick, disabled, gradient, icon, label, helper }) {
         disabled={disabled}
         className={`w-full py-5 rounded-2xl font-bold text-lg tracking-wide transition-all ${
           disabled
-            ? "bg-slate-100 text-slate-400 cursor-not-allowed border-2 border-dashed border-slate-200"
-            : `ripple-btn bg-gradient-to-r ${gradient} text-white shadow-xl shadow-cyan-500/25 hover:shadow-2xl hover:shadow-cyan-500/50 hover:scale-[1.02] active:scale-[0.99]`
+            ? "bg-subtle text-muted cursor-not-allowed border-2 border-dashed border-line"
+            : `ripple-btn bg-gradient-to-r ${gradient} text-white shadow-xl shadow-black/15 hover:shadow-2xl hover:shadow-black/15 hover:scale-[1.02] active:scale-[0.99]`
         }`}
       >
         <span className="flex items-center justify-center gap-3">
@@ -588,8 +589,8 @@ function ActionButton({ onClick, disabled, gradient, icon, label, helper }) {
         </span>
       </button>
       {helper && (
-        <p className="text-center text-xs text-rose-500 font-semibold mt-2 flex items-center justify-center gap-1.5">
-          <span>🔒</span>
+        <p className="text-center text-xs text-rose-500 dark:text-rose-300 font-semibold mt-2 flex items-center justify-center gap-1.5">
+          <Icon name="lock" />
           {helper}
         </p>
       )}
@@ -602,16 +603,16 @@ function WindowRow({ label, value, active }) {
     <div
       className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 border transition-all ${
         active
-          ? "bg-gradient-to-r from-emerald-50 to-cyan-50 border-emerald-200"
-          : "bg-white/80 border-cyan-100"
+          ? "bg-gradient-to-r from-emerald-50 dark:from-emerald-500/15 to-subtle border-emerald-200 dark:border-emerald-500/30"
+          : "bg-surface/80 border-line"
       }`}
     >
-      <span className="text-cyan-700 font-semibold text-[10px] uppercase tracking-[0.12em]">
+      <span className="text-muted font-semibold text-[10px] uppercase tracking-[0.12em]">
         {label}
       </span>
       <span
         className={`font-bold text-xs tabular-nums flex items-center gap-1.5 ${
-          active ? "text-emerald-700" : "text-cyan-800"
+          active ? "text-emerald-700 dark:text-emerald-300" : "text-ink"
         }`}
       >
         {active && (

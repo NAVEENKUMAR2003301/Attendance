@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ADMIN_PASSWORD } from "../data/employees";
+import Icon from "./Icon";
 
 export default function AdminLogin({ onSuccess, onBack }) {
   const [pwd, setPwd] = useState("");
@@ -19,52 +20,45 @@ export default function AdminLogin({ onSuccess, onBack }) {
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4">
-      <form
-        onSubmit={handleSubmit}
-        className={`bg-white/70 backdrop-blur-md border border-cyan-200 rounded-3xl shadow-2xl p-8 w-full max-w-md ${
-          shake ? "animate-shake" : ""
-        }`}
-      >
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-cyan-700 hover:text-cyan-900 font-semibold mb-4"
-        >
-          ← Back
-        </button>
+    <div className="flex-1 flex items-center justify-center px-4 pt-20 pb-8">
+      <div className="w-full max-w-md animate-rise">
+        <form onSubmit={handleSubmit} className={`card framed p-8 sm:p-10 ${shake ? "animate-shake" : ""}`}>
+          <button
+            type="button"
+            onClick={onBack}
+            className="relative inline-flex items-center gap-2 text-muted hover:text-ink font-semibold text-sm mb-4"
+          >
+            <Icon name="arrow" /> Back
+          </button>
 
-        <div className="text-center mb-6">
-          <div className="text-5xl mb-2">🔒</div>
-          <h2 className="text-2xl font-bold text-cyan-800">Admin Access</h2>
-          <p className="text-cyan-600 text-sm mt-1">Enter password to continue</p>
-        </div>
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-brand to-brand2 border-2 border-gold text-white flex items-center justify-center">
+              <Icon name="lock" className="w-7 h-7" />
+            </div>
+            <h2 className="text-2xl font-semibold text-ink">Admin access</h2>
+            <p className="text-muted text-sm mt-1">Enter your password to continue</p>
+          </div>
 
-        <input
-          type="password"
-          value={pwd}
-          onChange={(e) => {
-            setPwd(e.target.value);
-            setError("");
-          }}
-          placeholder="Password"
-          autoFocus
-          className="w-full px-4 py-3 rounded-xl border border-cyan-300 bg-white/80 text-cyan-900 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-        />
+          <input
+            type="password"
+            value={pwd}
+            onChange={(e) => {
+              setPwd(e.target.value);
+              setError("");
+            }}
+            placeholder="Password"
+            aria-label="Password"
+            autoFocus
+            className="relative w-full px-4 py-3 rounded-xl border border-line bg-surface text-ink focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/20"
+          />
 
-        {error && (
-          <p className="text-rose-600 text-sm mt-2 font-semibold">{error}</p>
-        )}
+          {error && <p className="text-rose-600 dark:text-rose-300 text-sm mt-2 font-semibold">{error}</p>}
 
-        <button
-          type="submit"
-          className="ripple-btn w-full mt-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-lg hover:scale-[1.02] transition"
-        >
-          Unlock Dashboard
-        </button>
-
-        <p className="text-xs text-center text-cyan-500 mt-4"></p>
-      </form>
+          <button type="submit" className="btn-primary relative w-full mt-5 py-3 rounded-xl font-bold">
+            Unlock dashboard
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

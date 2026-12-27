@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import Icon from "./Icon";
 
 export default function TimeSettingsModal({ config, onClose, onSave }) {
   const [local, setLocal] = useState(config);
@@ -24,85 +25,85 @@ export default function TimeSettingsModal({ config, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4">
-      <div className="bg-white/90 backdrop-blur-md border border-cyan-200 rounded-3xl shadow-2xl p-6 w-full max-w-md">
-        <h3 className="text-xl font-bold text-cyan-800 mb-5">
-          ⚙️ Attendance Time Settings
+    <div className="modal-backdrop">
+      <div className="modal-panel bg-surface/90 backdrop-blur-md border border-line rounded-3xl shadow-2xl p-6 w-full max-w-md">
+        <h3 className="text-xl font-bold text-ink mb-5">
+          Attendance Time Settings
         </h3>
 
         <div className="space-y-4">
           {/* Check-In */}
-          <div className="bg-cyan-50/70 border border-cyan-200 rounded-2xl p-4">
-            <div className="text-xs uppercase font-semibold text-cyan-700 mb-2">
-              ✅ Check-In Window
+          <div className="bg-subtle/70 border border-line rounded-2xl p-4">
+            <div className="text-xs uppercase font-semibold text-muted mb-2">
+              Check-In Window
             </div>
-            <div className="flex gap-3 items-center">
-              <label className="text-sm font-semibold text-cyan-900 w-14">
+            <div className="grid grid-cols-[auto_1fr] gap-3 items-center">
+              <label className="text-sm font-semibold text-ink w-14">
                 Start
               </label>
               <input
                 type="time"
                 value={local.checkInStart}
                 onChange={(e) => update("checkInStart", e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-cyan-300 bg-white text-cyan-900 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="flex-1 px-3 py-2 rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
-              <label className="text-sm font-semibold text-cyan-900 w-14">
+              <label className="text-sm font-semibold text-ink w-14">
                 End
               </label>
               <input
                 type="time"
                 value={local.checkInEnd}
                 onChange={(e) => update("checkInEnd", e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-cyan-300 bg-white text-cyan-900 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="flex-1 px-3 py-2 rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
             </div>
           </div>
 
           {/* Check-Out */}
-          <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-4">
-            <div className="text-xs uppercase font-semibold text-blue-700 mb-2">
-              🚪 Check-Out Window
+          <div className="bg-subtle/70 border border-line rounded-2xl p-4">
+            <div className="text-xs uppercase font-semibold text-muted mb-2">
+              Check-Out Window
             </div>
-            <div className="flex gap-3 items-center">
-              <label className="text-sm font-semibold text-blue-900 w-14">
+            <div className="grid grid-cols-[auto_1fr] gap-3 items-center">
+              <label className="text-sm font-semibold text-ink w-14">
                 Start
               </label>
               <input
                 type="time"
                 value={local.checkOutStart}
                 onChange={(e) => update("checkOutStart", e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-blue-300 bg-white text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-3 py-2 rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
-              <label className="text-sm font-semibold text-blue-900 w-14">
+              <label className="text-sm font-semibold text-ink w-14">
                 End
               </label>
               <input
                 type="time"
                 value={local.checkOutEnd}
                 onChange={(e) => update("checkOutEnd", e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg border border-blue-300 bg-white text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-3 py-2 rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-gold/25"
               />
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-cyan-600 mt-4">
-          💡 Employees can only check-in/out within these windows. Admin can
+        <p className="text-xs text-muted mt-4">
+          Employees can only check-in/out within these windows. Admin can
           always edit attendance manually.
         </p>
 
         <div className="flex gap-3 mt-6">
           <button
             onClick={onClose}
-            className="flex-1 py-3 rounded-xl bg-slate-200 text-slate-700 font-semibold hover:bg-slate-300"
+            className="flex-1 py-3 rounded-xl bg-subtle text-ink font-semibold hover:bg-brand"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="ripple-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-lg hover:scale-[1.02] transition"
+            className="ripple-btn flex-1 py-3 rounded-xl btn-primary text-white font-bold shadow-lg hover:scale-[1.02] transition"
           >
-            💾 Save
+            Save
           </button>
         </div>
       </div>

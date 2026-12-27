@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import Icon from "./Icon";
 import {
   ResponsiveContainer,
   BarChart,
@@ -88,14 +89,14 @@ export default function EmployeeReportModal({
   }));
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
-      <div className="relative bg-white/95 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden my-8">
-        <div className="h-1.5 w-full bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400" />
+    <div className="modal-backdrop">
+      <div className="modal-panel relative bg-surface/95 backdrop-blur-xl border border-line rounded-[2rem] shadow-2xl w-full max-w-5xl overflow-hidden">
+        <div className="h-1.5 w-full bg-gradient-to-r from-brand via-gold to-brand2" />
 
         {/* Header */}
-        <div className="px-6 py-5 border-b border-cyan-100 flex items-center justify-between gap-4 flex-wrap">
+        <div className="px-6 py-5 border-b border-line flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-cyan-500/30">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-black/15">
               {employee
                 .split(" ")
                 .map((w) => w[0])
@@ -104,25 +105,25 @@ export default function EmployeeReportModal({
                 .toUpperCase()}
             </div>
             <div>
-              <h2 className="text-xl font-bold text-cyan-900">{employee}</h2>
-              <p className="text-xs text-cyan-700/70 font-medium">
+              <h2 className="text-xl font-bold text-ink">{employee}</h2>
+              <p className="text-xs text-muted font-medium">
                 Attendance Report
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition"
+            className="w-9 h-9 rounded-xl bg-subtle hover:bg-subtle text-muted font-bold transition"
           >
-            ✕
+            <Icon name="cross" />
           </button>
         </div>
 
         {/* Filters */}
-        <div className="px-6 py-4 bg-cyan-50/60 border-b border-cyan-100">
+        <div className="px-6 py-4 bg-subtle/60 border-b border-line">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 bg-white border border-cyan-200 rounded-xl px-3 py-2">
-              <span className="text-xs font-semibold text-cyan-700 uppercase">
+            <div className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2">
+              <span className="text-xs font-semibold text-muted uppercase">
                 From
               </span>
               <input
@@ -132,11 +133,11 @@ export default function EmployeeReportModal({
                   setFromDate(e.target.value);
                   setActivePreset("");
                 }}
-                className="bg-transparent text-cyan-900 font-semibold text-sm focus:outline-none"
+                className="bg-transparent text-ink font-semibold text-sm focus:outline-none"
               />
             </div>
-            <div className="flex items-center gap-2 bg-white border border-cyan-200 rounded-xl px-3 py-2">
-              <span className="text-xs font-semibold text-cyan-700 uppercase">
+            <div className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2">
+              <span className="text-xs font-semibold text-muted uppercase">
                 To
               </span>
               <input
@@ -146,11 +147,11 @@ export default function EmployeeReportModal({
                   setToDate(e.target.value);
                   setActivePreset("");
                 }}
-                className="bg-transparent text-cyan-900 font-semibold text-sm focus:outline-none"
+                className="bg-transparent text-ink font-semibold text-sm focus:outline-none"
               />
             </div>
 
-            <div className="flex gap-2 ml-auto">
+            <div className="flex flex-wrap gap-2 sm:ml-auto">
               {[
                 { k: "week", l: "This Week" },
                 { k: "month", l: "This Month" },
@@ -162,8 +163,8 @@ export default function EmployeeReportModal({
                   onClick={() => applyPreset(p.k)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                     activePreset === p.k
-                      ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow"
-                      : "bg-white border border-cyan-200 text-cyan-700 hover:bg-cyan-50"
+                      ? "btn-primary text-white shadow"
+                      : "bg-surface border border-line text-muted hover:bg-subtle"
                   }`}
                 >
                   {p.l}
@@ -177,56 +178,56 @@ export default function EmployeeReportModal({
         <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
           {/* Stat cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <MiniStat label="Total Days" value={totalDays} icon="📅" color="cyan" />
+            <MiniStat label="Total Days" value={totalDays} icon={<Icon name="calendar" />} color="cyan" />
             <MiniStat
               label="Present"
               value={presentDays}
-              icon="✅"
+              icon={<Icon name="check" />}
               color="emerald"
             />
             <MiniStat
               label="Absent"
               value={totalDays - presentDays - workingDays}
-              icon="❌"
+              icon={<Icon name="cross" />}
               color="rose"
             />
             <MiniStat
               label="Avg Hours"
               value={avgHours}
-              icon="⏱️"
+              icon={<Icon name="clock" />}
               color="amber"
             />
           </div>
 
           {report.length === 0 ? (
-            <div className="text-center py-16 text-cyan-600">
-              <div className="text-5xl mb-3 opacity-50">📭</div>
+            <div className="text-center py-16 text-muted">
+              <div className="mb-3 opacity-50"><Icon name="calendar" className="w-12 h-12" /></div>
               <p className="font-semibold">
                 No attendance records in this date range
               </p>
-              <p className="text-xs mt-1 text-cyan-500">
+              <p className="text-xs mt-1 text-muted">
                 Try a different range or preset above
               </p>
             </div>
           ) : (
             <>
               {/* Bar chart */}
-              <div className="bg-white/70 rounded-2xl border border-cyan-100 p-4">
-                <h3 className="text-sm font-bold text-cyan-900 uppercase tracking-wider mb-3">
-                  📊 Daily Working Hours
+              <div className="bg-surface/70 rounded-2xl border border-line p-4">
+                <h3 className="text-sm font-bold text-ink uppercase tracking-wider mb-3">
+                  Daily Working Hours
                 </h3>
                 <div className="w-full h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={barData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e0f2fe" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" />
                       <XAxis
                         dataKey="date"
-                        stroke="#0e7490"
+                        stroke="rgb(var(--muted))"
                         fontSize={11}
                         tickLine={false}
                       />
                       <YAxis
-                        stroke="#0e7490"
+                        stroke="rgb(var(--muted))"
                         fontSize={11}
                         tickLine={false}
                         label={{
@@ -234,13 +235,13 @@ export default function EmployeeReportModal({
                           angle: -90,
                           position: "insideLeft",
                           fontSize: 11,
-                          fill: "#0e7490",
+                          fill: "rgb(var(--muted))",
                         }}
                       />
                       <Tooltip
                         contentStyle={{
-                          background: "#fff",
-                          border: "1px solid #67e8f9",
+                          background: "rgb(var(--surface))",
+                          border: "1px solid rgb(var(--line))",
                           borderRadius: "10px",
                           fontSize: 12,
                         }}
@@ -256,8 +257,8 @@ export default function EmployeeReportModal({
                       />
                       <defs>
                         <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#06b6d4" />
-                          <stop offset="100%" stopColor="#2563eb" />
+                          <stop offset="0%" stopColor="rgb(var(--gold))" />
+                          <stop offset="100%" stopColor="rgb(var(--brand2))" />
                         </linearGradient>
                       </defs>
                     </BarChart>
@@ -267,9 +268,9 @@ export default function EmployeeReportModal({
 
               {/* Pie + Table */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-white/70 rounded-2xl border border-cyan-100 p-4 md:col-span-1">
-                  <h3 className="text-sm font-bold text-cyan-900 uppercase tracking-wider mb-3">
-                    🥧 Status Split
+                <div className="bg-surface/70 rounded-2xl border border-line p-4 md:col-span-1">
+                  <h3 className="text-sm font-bold text-ink uppercase tracking-wider mb-3">
+                    Status Split
                   </h3>
                   <div className="w-full h-64">
                     <ResponsiveContainer width="100%" height="100%">
@@ -290,8 +291,8 @@ export default function EmployeeReportModal({
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            background: "#fff",
-                            border: "1px solid #67e8f9",
+                            background: "rgb(var(--surface))",
+                            border: "1px solid rgb(var(--line))",
                             borderRadius: "10px",
                             fontSize: 12,
                           }}
@@ -306,14 +307,14 @@ export default function EmployeeReportModal({
                 </div>
 
                 {/* Day table */}
-                <div className="bg-white/70 rounded-2xl border border-cyan-100 p-4 md:col-span-2">
-                  <h3 className="text-sm font-bold text-cyan-900 uppercase tracking-wider mb-3">
-                    📋 Day-wise Details
+                <div className="bg-surface/70 rounded-2xl border border-line p-4 md:col-span-2">
+                  <h3 className="text-sm font-bold text-ink uppercase tracking-wider mb-3">
+                    Day-wise Details
                   </h3>
-                  <div className="max-h-64 overflow-y-auto rounded-xl border border-cyan-100">
+                  <div className="max-h-64 overflow-y-auto rounded-xl border border-line">
                     <table className="w-full text-sm">
-                      <thead className="sticky top-0 bg-cyan-50">
-                        <tr className="text-xs text-cyan-800 uppercase">
+                      <thead className="sticky top-0 bg-subtle">
+                        <tr className="text-xs text-ink uppercase">
                           <th className="px-3 py-2 text-left">Date</th>
                           <th className="px-3 py-2 text-left">In</th>
                           <th className="px-3 py-2 text-left">Out</th>
@@ -324,18 +325,18 @@ export default function EmployeeReportModal({
                         {report.map((r) => (
                           <tr
                             key={r.date}
-                            className="border-t border-cyan-100/60 hover:bg-cyan-50/50"
+                            className="border-t border-line hover:bg-subtle/50"
                           >
-                            <td className="px-3 py-2 font-mono text-xs text-cyan-800">
+                            <td className="px-3 py-2 font-mono text-xs text-ink">
                               {r.date}
                             </td>
-                            <td className="px-3 py-2 text-xs text-cyan-700">
+                            <td className="px-3 py-2 text-xs text-muted">
                               {prettyTime(r.checkIn)}
                             </td>
-                            <td className="px-3 py-2 text-xs text-cyan-700">
+                            <td className="px-3 py-2 text-xs text-muted">
                               {prettyTime(r.checkOut)}
                             </td>
-                            <td className="px-3 py-2 text-right text-xs font-semibold tabular-nums text-cyan-900">
+                            <td className="px-3 py-2 text-right text-xs font-semibold tabular-nums text-ink">
                               {r.hours}
                             </td>
                           </tr>
@@ -350,10 +351,10 @@ export default function EmployeeReportModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-cyan-100 flex justify-end bg-cyan-50/40">
+        <div className="px-6 py-4 border-t border-line flex justify-end bg-subtle/40">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold shadow-lg hover:scale-[1.02] transition"
+            className="px-5 py-2.5 rounded-xl btn-primary text-white font-semibold shadow-lg hover:scale-[1.02] transition"
           >
             Close
           </button>
@@ -365,23 +366,23 @@ export default function EmployeeReportModal({
 
 function MiniStat({ label, value, icon, color }) {
   const palettes = {
-    cyan: "from-cyan-500 to-blue-600",
-    emerald: "from-emerald-500 to-teal-600",
-    amber: "from-amber-500 to-orange-500",
-    rose: "from-rose-500 to-pink-600",
+    cyan: "from-brand to-brand2",
+    emerald: "from-emerald-500 to-emerald-700",
+    amber: "from-amber-500 to-amber-700",
+    rose: "from-rose-500 to-rose-700",
   };
   return (
-    <div className="bg-white border border-cyan-100 rounded-2xl p-3 flex items-center gap-3">
+    <div className="bg-surface border border-line rounded-2xl p-3 flex items-center gap-3">
       <div
         className={`w-10 h-10 rounded-xl bg-gradient-to-br ${palettes[color]} flex items-center justify-center text-white text-lg shadow`}
       >
         {icon}
       </div>
       <div>
-        <div className="text-[10px] text-cyan-700/70 font-semibold uppercase tracking-wider">
+        <div className="text-[10px] text-muted font-semibold uppercase tracking-wider">
           {label}
         </div>
-        <div className="text-lg font-bold text-cyan-900 tabular-nums">
+        <div className="text-lg font-bold text-ink tabular-nums">
           {value}
         </div>
       </div>

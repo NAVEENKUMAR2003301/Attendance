@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
-import WaterBackground from "./components/WaterBackground";
+import RoyalBackground from "./components/RoyalBackground";
 import RoleSelect from "./components/RoleSelect";
 import EmployeePortal from "./components/EmployeePortal";
 import AdminLogin from "./components/AdminLogin";
 import AdminDashboard from "./components/AdminDashboard";
+import ThemeToggle from "./components/ThemeToggle";
+import Icon from "./components/Icon";
 import Footer from "./components/Footer";
 import {
   seedEmployeesIfEmpty,
@@ -54,14 +56,13 @@ export default function App() {
 
   if (booting) {
     return (
-      <WaterBackground>
-        <div className="min-h-screen flex flex-col items-center justify-center">
-          <div className="text-6xl animate-float">🌊</div>
-          <p className="text-cyan-800 font-semibold mt-4">
-            Connecting to Firebase...
-          </p>
+      <RoyalBackground ornate>
+        <div className="min-h-screen flex flex-col items-center justify-center" role="status">
+          <Icon name="crown" className="w-16 h-16 text-gold animate-pulse" />
+          <p className="text-muted font-semibold mt-4">Connecting...</p>
+          <div className="goldbar w-40 mt-4 rounded-full" />
         </div>
-      </WaterBackground>
+      </RoyalBackground>
     );
   }
 
@@ -73,8 +74,9 @@ export default function App() {
   const goHome = () => setPage(PAGES.ROLE);
 
   return (
-    <WaterBackground>
+    <RoyalBackground ornate={page !== PAGES.ADMIN_DASH}>
       <div className="min-h-screen flex flex-col">
+        <ThemeToggle />
         {page === PAGES.ROLE && <RoleSelect onSelect={handleRoleSelect} />}
         {page === PAGES.EMPLOYEE && <EmployeePortal onBack={goHome} />}
         {page === PAGES.ADMIN_LOGIN && (
@@ -86,6 +88,6 @@ export default function App() {
         {page === PAGES.ADMIN_DASH && <AdminDashboard onBack={goHome} />}
         <Footer />
       </div>
-    </WaterBackground>
+    </RoyalBackground>
   );
 }

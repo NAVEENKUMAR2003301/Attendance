@@ -2,49 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
-
-html, body, #root {
-  height: 100%;
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+:root {
+  --page: 243 244 250;
+  --surface: 255 255 255;
+  --subtle: 236 238 248;
+  --line: 218 221 237;
+  --ink: 19 26 66;
+  --muted: 84 91 128;
+  --brand: 30 42 110;
+  --brand2: 62 58 150;
+  --gold: 184 142 52;
+  --goldink: 128 94 24;
+  color-scheme: light;
 }
 
+.dark {
+  --page: 8 12 32;
+  --surface: 17 23 54;
+  --subtle: 28 35 74;
+  --line: 52 60 108;
+  --ink: 240 238 248;
+  --muted: 168 172 206;
+  --brand: 58 72 164;
+  --brand2: 98 80 176;
+  --gold: 214 176 92;
+  --goldink: 230 200 128;
+  color-scheme: dark;
+}
+
+html, body, #root { min-height: 100%; margin: 0; }
 body {
+  @apply bg-page text-ink font-sans antialiased;
   overflow-x: hidden;
 }
+h1, h2, h3 { font-family: "Playfair Display Variable", Georgia, serif; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #e0f2fe; }
-::-webkit-scrollbar-thumb { background: #0891b2; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #0e7490; }
+::-webkit-scrollbar-thumb { background: rgb(var(--gold) / .55); border-radius: 8px; }
 
-.ripple-btn {
-  position: relative;
-  overflow: hidden;
-}
-.ripple-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgba(255,255,255,0.4) 10%, transparent 10%);
-  background-repeat: no-repeat;
-  background-position: 50%;
-  transform: scale(10);
-  opacity: 0;
-  transition: transform 0.6s, opacity 0.8s;
-}
-.ripple-btn:active::after {
-  transform: scale(0);
-  opacity: 1;
-  transition: 0s;
+:focus-visible { outline: 2px solid rgb(var(--gold)); outline-offset: 2px; }
+
+@layer components {
+  .card {
+    @apply bg-surface/90 backdrop-blur-xl border border-line rounded-3xl;
+    box-shadow: 0 24px 60px -30px rgb(10 14 50 / .45);
+  }
+  /* thin gold inner frame */
+  .framed { position: relative; }
+  .framed::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgb(var(--gold) / .35);
+    border-radius: 1.1rem;
+    pointer-events: none;
+  }
+  .goldbar {
+    height: 3px;
+    background: linear-gradient(90deg, rgb(var(--gold) / .15), rgb(var(--gold)), #f6e3ac, rgb(var(--gold)), rgb(var(--gold) / .15));
+    background-size: 200% 100%;
+    @apply animate-glint;
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-brand to-brand2 text-white border border-gold/50 transition duration-200;
+    box-shadow: 0 12px 26px -14px rgb(var(--brand) / .9);
+  }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-1px); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0) scale(.98); }
+
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex overflow-y-auto p-3 sm:p-6 animate-fade;
+    background: rgb(4 6 22 / .66);
+    backdrop-filter: blur(6px);
+  }
+  .modal-panel { @apply m-auto animate-pop; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Admin table becomes cards on phones */
+@media (max-width: 767px) {
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody { display: block; }
+  .rtable tr { display: grid; grid-template-columns: 1fr 1fr; padding: .75rem; }
+  .rtable td { display: block; padding: .4rem .5rem !important; text-align: left !important; min-width: 0; }
+  .rtable td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: .7rem;
+    font-weight: 600;
+    color: rgb(var(--muted));
+    margin-bottom: .2rem;
+  }
+  .rtable td.wide { grid-column: 1 / -1; }
+  .rtable td.wide > div { justify-content: flex-start; }
+  .rtable td.hide-sm { display: none; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

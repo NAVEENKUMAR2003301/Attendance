@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import Icon from "./Icon";
 
 export default function AddEmployeeModal({
   onClose,
@@ -173,21 +174,21 @@ export default function AddEmployeeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4 py-6 overflow-y-auto">
-      <div className="relative bg-white/95 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden my-4">
-        <div className="h-1.5 w-full bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400" />
+    <div className="modal-backdrop">
+      <div className="modal-panel relative bg-surface/95 backdrop-blur-xl border border-line rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden">
+        <div className="h-1.5 w-full bg-gradient-to-r from-brand via-gold to-brand2" />
 
         {/* Header */}
         <div className="px-6 pt-5 pb-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30">
-              👤
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white text-xl shadow-lg shadow-black/15">
+              <Icon name="user" className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-cyan-900">
+              <h3 className="text-xl font-bold text-ink">
                 Add Employee{previewCount > 1 && mode === "bulk" ? "s" : ""}
               </h3>
-              <p className="text-xs text-cyan-700/70 font-medium">
+              <p className="text-xs text-muted font-medium">
                 {mode === "single"
                   ? "Add one employee at a time"
                   : "Paste names with optional ID and POC"}
@@ -196,15 +197,15 @@ export default function AddEmployeeModal({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition"
+            className="w-9 h-9 rounded-xl bg-subtle hover:bg-subtle text-muted font-bold transition"
           >
-            ✕
+            <Icon name="cross" />
           </button>
         </div>
 
         {/* Tabs */}
         <div className="px-6 pb-4">
-          <div className="flex gap-2 p-1 bg-cyan-50 border border-cyan-100 rounded-2xl">
+          <div className="flex gap-2 p-1 bg-subtle border border-line rounded-2xl">
             <TabBtn
               active={mode === "single"}
               onClick={() => {
@@ -212,7 +213,7 @@ export default function AddEmployeeModal({
                 setErr("");
                 setBulkResult(null);
               }}
-              icon="👤"
+              icon={<Icon name="user" />}
               label="Single"
             />
             <TabBtn
@@ -221,7 +222,7 @@ export default function AddEmployeeModal({
                 setMode("bulk");
                 setErr("");
               }}
-              icon="👥"
+              icon={<Icon name="users" />}
               label="Bulk Add"
             />
           </div>
@@ -234,7 +235,7 @@ export default function AddEmployeeModal({
             <>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1.5">
                     Employee Name
                   </label>
                   <input
@@ -245,12 +246,12 @@ export default function AddEmployeeModal({
                     }}
                     placeholder="e.g. Ganesh Kumar"
                     autoFocus
-                    className="w-full px-4 py-3 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-medium focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-line bg-surface text-ink font-medium focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1.5">
                     Employee ID (optional)
                   </label>
                   <div className="flex gap-2">
@@ -261,23 +262,23 @@ export default function AddEmployeeModal({
                       }
                       placeholder={`Auto: ${suggestNextId()}`}
                       inputMode="numeric"
-                      className="flex-1 px-4 py-3 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-mono tracking-wider focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all"
+                      className="flex-1 min-w-0 px-4 py-3 rounded-xl border-2 border-line bg-surface text-ink font-mono tracking-wider focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setEmpId(suggestNextId())}
-                      className="px-4 rounded-xl bg-cyan-100 text-cyan-800 font-semibold text-sm hover:bg-cyan-200 transition"
+                      className="px-4 rounded-xl bg-subtle text-ink font-semibold text-sm hover:bg-subtle transition"
                     >
-                      🎲 Auto
+                      Auto
                     </button>
                   </div>
-                  <p className="text-[11px] text-cyan-600 mt-1.5">
-                    💡 Employee enters their ID to check in
+                  <p className="text-[11px] text-muted mt-1.5">
+                    Employee enters their ID to check in
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1.5">
                     POC (Point of Contact)
                   </label>
                   <PocInput
@@ -288,8 +289,8 @@ export default function AddEmployeeModal({
                 </div>
 
                 {err && (
-                  <p className="text-rose-600 text-sm font-semibold flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                    ⚠️ {err}
+                  <p className="text-rose-600 dark:text-rose-300 text-sm font-semibold flex items-center gap-2 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3 py-2">
+                    {err}
                   </p>
                 )}
               </div>
@@ -298,16 +299,16 @@ export default function AddEmployeeModal({
                 <button
                   onClick={onClose}
                   disabled={working}
-                  className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition disabled:opacity-60"
+                  className="flex-1 py-3 rounded-xl bg-subtle text-ink font-semibold hover:bg-subtle transition disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleAddSingle}
                   disabled={working}
-                  className="ripple-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition disabled:opacity-60"
+                  className="ripple-btn flex-1 py-3 rounded-xl btn-primary text-white font-bold shadow-lg shadow-black/15 hover:scale-[1.02] transition disabled:opacity-60"
                 >
-                  {working ? "Adding..." : "➕ Add Employee"}
+                  {working ? "Adding..." : "Add employee"}
                 </button>
               </div>
             </>
@@ -319,14 +320,14 @@ export default function AddEmployeeModal({
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider">
+                    <label className="block text-xs font-semibold text-ink uppercase tracking-wider">
                       Employee Data
                     </label>
                     <button
                       onClick={handleDownloadBulkTemplate}
-                      className="text-[11px] font-semibold text-cyan-600 hover:text-cyan-800 hover:underline"
+                      className="text-[11px] font-semibold text-muted hover:text-ink hover:underline"
                     >
-                      ⬇ Download template
+                      Download template
                     </button>
                   </div>
                   <textarea
@@ -339,28 +340,28 @@ export default function AddEmployeeModal({
                     placeholder={`Format per line:\nName, ID, POC\n\nExamples:\nGanesh, 1021, Ramesh\nHarsha, , Ramesh\nK Naveen\nM Yuva Kumar, 1024`}
                     rows={9}
                     autoFocus
-                    className="w-full px-4 py-3 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-medium focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all resize-none text-sm leading-relaxed font-mono"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-line bg-surface text-ink font-medium focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all resize-none text-sm leading-relaxed font-mono"
                   />
                   <div className="flex items-center justify-between mt-2 text-xs">
-                    <span className="text-cyan-600">
+                    <span className="text-muted">
                       <b>Name, ID, POC</b> — ID/POC optional
                     </span>
                     <span
                       className={`font-bold ${
                         previewCount > 0
-                          ? "text-emerald-600"
-                          : "text-cyan-500/70"
+                          ? "text-emerald-600 dark:text-emerald-300"
+                          : "text-muted"
                       }`}
                     >
                       {previewCount} name{previewCount !== 1 ? "s" : ""}
                       {withCustomId > 0 && (
-                        <span className="text-cyan-600">
+                        <span className="text-muted">
                           {" "}
                           · {withCustomId} with ID
                         </span>
                       )}
                       {withPoc > 0 && (
-                        <span className="text-cyan-600">
+                        <span className="text-muted">
                           {" "}
                           · {withPoc} with POC
                         </span>
@@ -371,29 +372,29 @@ export default function AddEmployeeModal({
 
                 {/* Live preview */}
                 {previewCount > 0 && (
-                  <div className="bg-cyan-50/60 border border-cyan-200 rounded-xl p-3">
-                    <div className="text-[10px] font-bold text-cyan-800 uppercase tracking-wider mb-2">
+                  <div className="bg-subtle/60 border border-line rounded-xl p-3">
+                    <div className="text-[10px] font-bold text-ink uppercase tracking-wider mb-2">
                       Preview
                     </div>
                     <div className="max-h-32 overflow-y-auto space-y-1">
                       {parsedBulk.slice(0, 20).map((p, idx) => (
                         <div
                           key={idx}
-                          className="grid grid-cols-12 gap-2 items-center text-xs bg-white/70 rounded-lg px-2 py-1"
+                          className="grid grid-cols-12 gap-2 items-center text-xs bg-surface/70 rounded-lg px-2 py-1"
                         >
-                          <span className="col-span-5 font-medium text-cyan-900 truncate">
+                          <span className="col-span-5 font-medium text-ink truncate">
                             {p.name}
                           </span>
                           <span
                             className={`col-span-3 font-mono font-bold text-right ${
-                              p.empId ? "text-cyan-700" : "text-slate-400"
+                              p.empId ? "text-muted" : "text-muted"
                             }`}
                           >
                             {p.empId || (autoId ? "auto" : "—")}
                           </span>
                           <span
                             className={`col-span-4 font-medium text-right truncate ${
-                              p.poc ? "text-cyan-700" : "text-slate-400"
+                              p.poc ? "text-muted" : "text-muted"
                             }`}
                           >
                             {p.poc || "—"}
@@ -401,7 +402,7 @@ export default function AddEmployeeModal({
                         </div>
                       ))}
                       {previewCount > 20 && (
-                        <div className="text-[11px] text-cyan-600 text-center py-1">
+                        <div className="text-[11px] text-muted text-center py-1">
                           +{previewCount - 20} more...
                         </div>
                       )}
@@ -409,7 +410,7 @@ export default function AddEmployeeModal({
                   </div>
                 )}
 
-                <label className="flex items-center gap-3 cursor-pointer bg-cyan-50 border border-cyan-200 rounded-xl px-4 py-3 hover:bg-cyan-100/70 transition">
+                <label className="flex items-center gap-3 cursor-pointer bg-subtle border border-line rounded-xl px-4 py-3 hover:bg-subtle/70 transition">
                   <input
                     type="checkbox"
                     checked={autoId}
@@ -417,30 +418,30 @@ export default function AddEmployeeModal({
                     className="w-4 h-4 accent-cyan-600 cursor-pointer"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-semibold text-cyan-900">
+                    <div className="text-sm font-semibold text-ink">
                       Auto-generate IDs for rows without one
                     </div>
-                    <div className="text-xs text-cyan-700/80">
+                    <div className="text-xs text-muted">
                       Sequential numbers continuing from last employee
                     </div>
                   </div>
                 </label>
 
                 {err && (
-                  <p className="text-rose-600 text-sm font-semibold flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-                    ⚠️ {err}
+                  <p className="text-rose-600 dark:text-rose-300 text-sm font-semibold flex items-center gap-2 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3 py-2">
+                    {err}
                   </p>
                 )}
 
                 {bulkResult && (
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
-                    <div className="text-sm font-bold text-emerald-800 mb-1">
-                      ✅ Added {bulkResult.added} employee
+                  <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-4 py-3">
+                    <div className="text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-1">
+                      Added {bulkResult.added} employee
                       {bulkResult.added !== 1 ? "s" : ""}
                     </div>
                     {bulkResult.skipped > 0 && (
-                      <div className="text-xs text-amber-700">
-                        ⚠️ Skipped {bulkResult.skipped} (already exist)
+                      <div className="text-xs text-amber-700 dark:text-amber-300">
+                        Skipped {bulkResult.skipped} (already exist)
                       </div>
                     )}
                   </div>
@@ -451,18 +452,18 @@ export default function AddEmployeeModal({
                 <button
                   onClick={onClose}
                   disabled={working}
-                  className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition disabled:opacity-60"
+                  className="flex-1 py-3 rounded-xl bg-subtle text-ink font-semibold hover:bg-subtle transition disabled:opacity-60"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleAddBulk}
                   disabled={working || previewCount === 0}
-                  className="ripple-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold shadow-lg shadow-cyan-500/30 hover:scale-[1.02] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="ripple-btn flex-1 py-3 rounded-xl btn-primary text-white font-bold shadow-lg shadow-black/15 hover:scale-[1.02] transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {working
                     ? "Adding..."
-                    : `➕ Add ${previewCount > 0 ? previewCount : ""} Employee${
+                    : `Add ${previewCount > 0 ? previewCount : ""} Employee${
                         previewCount !== 1 ? "s" : ""
                       }`}
                 </button>
@@ -483,8 +484,8 @@ function TabBtn({ active, onClick, icon, label }) {
       onClick={onClick}
       className={`flex-1 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
         active
-          ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30"
-          : "text-cyan-700 hover:bg-white/60"
+          ? "btn-primary text-white shadow-lg shadow-black/15"
+          : "text-muted hover:bg-surface/60"
       }`}
     >
       <span>{icon}</span>
@@ -514,10 +515,10 @@ function PocInput({ value, onChange, existingPocs }) {
         onFocus={() => setShowSuggestions(true)}
         onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
         placeholder="Type or pick a POC name"
-        className="w-full px-4 py-3 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-medium focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all"
+        className="w-full px-4 py-3 rounded-xl border-2 border-line bg-surface text-ink font-medium focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all"
       />
       {showSuggestions && filtered.length > 0 && (
-        <div className="absolute z-20 left-0 right-0 mt-1 bg-white/95 backdrop-blur-xl border border-cyan-200 rounded-xl shadow-xl max-h-40 overflow-y-auto">
+        <div className="absolute z-20 left-0 right-0 mt-1 bg-surface/95 backdrop-blur-xl border border-line rounded-xl shadow-xl max-h-40 overflow-y-auto">
           {filtered.map((p) => (
             <button
               key={p}
@@ -526,9 +527,9 @@ function PocInput({ value, onChange, existingPocs }) {
                 onChange(p);
                 setShowSuggestions(false);
               }}
-              className="w-full text-left px-3 py-2 text-sm text-cyan-800 hover:bg-cyan-50 transition border-b border-cyan-50 last:border-b-0"
+              className="w-full text-left px-3 py-2 text-sm text-ink hover:bg-subtle transition border-b border-line last:border-b-0"
             >
-              👤 {p}
+              {p}
             </button>
           ))}
         </div>

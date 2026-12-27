@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Icon from "./Icon";
 import { exportRangeToExcel } from "../utils/excelUtils";
 
 export default function ExportRangeModal({ employees, allAttendance, onClose }) {
@@ -55,17 +56,17 @@ export default function ExportRangeModal({ employees, allAttendance, onClose }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4">
-      <div className="relative bg-white/90 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-2xl p-6 w-full max-w-md overflow-hidden">
-        <div className="h-1 w-full absolute top-0 left-0 bg-gradient-to-r from-indigo-400 via-purple-500 to-indigo-400" />
+    <div className="modal-backdrop">
+      <div className="modal-panel relative bg-surface/90 backdrop-blur-xl border border-line rounded-[2rem] shadow-2xl p-6 w-full max-w-md overflow-hidden">
+        <div className="h-1 w-full absolute top-0 left-0 bg-gradient-to-r from-brand via-gold to-brand2" />
 
         <div className="flex items-center gap-3 mb-5 mt-1">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30">
-            📊
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white text-xl shadow-lg shadow-black/15">
+            <Icon name="chart" className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-cyan-900">Export Attendance</h3>
-            <p className="text-xs text-cyan-700/70">
+            <h3 className="text-xl font-bold text-ink">Export Attendance</h3>
+            <p className="text-xs text-muted">
               Choose a date range to export
             </p>
           </div>
@@ -75,32 +76,32 @@ export default function ExportRangeModal({ employees, allAttendance, onClose }) 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1.5">
                 From
               </label>
               <input
                 type="date"
                 value={fromDate}
                 onChange={(e) => { setFromDate(e.target.value); setError(""); }}
-                className="w-full px-3 py-2.5 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-semibold focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-line bg-surface text-ink font-semibold focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-1.5">
                 To
               </label>
               <input
                 type="date"
                 value={toDate}
                 onChange={(e) => { setToDate(e.target.value); setError(""); }}
-                className="w-full px-3 py-2.5 rounded-xl border-2 border-cyan-200 bg-white text-cyan-900 font-semibold focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all text-sm"
+                className="w-full px-3 py-2.5 rounded-xl border-2 border-line bg-surface text-ink font-semibold focus:outline-none focus:border-gold focus:ring-4 focus:ring-gold/25 transition-all text-sm"
               />
             </div>
           </div>
 
           {/* Quick presets */}
           <div>
-            <div className="text-xs font-semibold text-cyan-800 uppercase tracking-wider mb-2">
+            <div className="text-xs font-semibold text-ink uppercase tracking-wider mb-2">
               Quick Select
             </div>
             <div className="flex flex-wrap gap-2">
@@ -113,8 +114,8 @@ export default function ExportRangeModal({ employees, allAttendance, onClose }) 
           </div>
 
           {error && (
-            <p className="text-rose-600 text-sm font-semibold flex items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
-              ⚠️ {error}
+            <p className="text-rose-600 dark:text-rose-300 text-sm font-semibold flex items-center gap-2 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3 py-2">
+              {error}
             </p>
           )}
         </div>
@@ -123,16 +124,16 @@ export default function ExportRangeModal({ employees, allAttendance, onClose }) 
           <button
             onClick={onClose}
             disabled={working}
-            className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition"
+            className="flex-1 py-3 rounded-xl bg-subtle text-ink font-semibold hover:bg-subtle transition"
           >
             Cancel
           </button>
           <button
             onClick={handleExport}
             disabled={working}
-            className="ripple-btn flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold shadow-lg shadow-indigo-500/30 hover:scale-[1.02] transition disabled:opacity-60"
+            className="ripple-btn flex-1 py-3 rounded-xl btn-primary text-white font-bold shadow-lg shadow-black/15 hover:scale-[1.02] transition disabled:opacity-60"
           >
-            {working ? "Exporting..." : "⬇ Download"}
+            {working ? "Exporting..." : "Download"}
           </button>
         </div>
       </div>
@@ -144,7 +145,7 @@ function QuickBtn({ label, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="px-3 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-semibold hover:bg-cyan-100 hover:border-cyan-300 transition"
+      className="px-3 py-1.5 rounded-lg bg-subtle border border-line text-ink text-xs font-semibold hover:bg-subtle hover:border-line transition"
     >
       {label}
     </button>

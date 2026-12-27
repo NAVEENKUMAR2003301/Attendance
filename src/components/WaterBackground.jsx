@@ -48,7 +48,7 @@ export default function WaterBackground({ children }) {
             />
           </path>
           <path
-            fill="#0e7490"
+            fill="#0e749"
             fillOpacity="0.5"
             d="M0,140 C240,80 480,160 720,120 C960,80 1200,160 1440,120 L1440,200 L0,200 Z"
           >

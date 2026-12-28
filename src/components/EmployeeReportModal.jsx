@@ -18,6 +18,7 @@ import {
   getWeekRange,
   getMonthRange,
   getLast30DaysRange,
+  localDateKey,
 } from "../utils/storage";
 import { prettyTime } from "../utils/timeUtils";
 
@@ -32,7 +33,7 @@ export default function EmployeeReportModal({
   allAttendance,
   onClose,
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const month = getMonthRange();
 
   const [fromDate, setFromDate] = useState(month.from);
@@ -318,7 +319,8 @@ export default function EmployeeReportModal({
                           <th className="px-3 py-2 text-left">Date</th>
                           <th className="px-3 py-2 text-left">In</th>
                           <th className="px-3 py-2 text-left">Out</th>
-                          <th className="px-3 py-2 text-right">Hrs</th>
+                          <th className="px-3 py-2 text-right">Break (min)</th>
+                          <th className="px-3 py-2 text-right">Work hrs</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -335,6 +337,9 @@ export default function EmployeeReportModal({
                             </td>
                             <td className="px-3 py-2 text-xs text-muted">
                               {prettyTime(r.checkOut)}
+                            </td>
+                            <td className="px-3 py-2 text-right text-xs tabular-nums text-muted">
+                              {r.breakMins}
                             </td>
                             <td className="px-3 py-2 text-right text-xs font-semibold tabular-nums text-ink">
                               {r.hours}

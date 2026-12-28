@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 import {
-  getEmployeeNames,
-  getRecord,
+  subscribeEmployees,
+  subscribeRecord,
+  subscribeBreakTypes,
+  setEmployeePhoto,
+  endBreak,
   setRecord,
   getTodayKey,
-  verifyEmpId,
+  verifyPasskey,
   subscribeConfig,
   DEFAULT_CONFIG,
 } from "../utils/storage";
@@ -16,9 +19,16 @@ import {
   prettyTime,
   prettyWindow,
 } from "../utils/timeUtils";
+import { uploadFile, checkFile } from "../utils/cloudinary";
+import Avatar from "./Avatar";
+import BreakPanel from "./BreakPanel";
+import DailyUpdate from "./DailyUpdate";
 
 export default function EmployeePortal({ onBack }) {
-  const [employees, setEmployees] = useState([]);
+  const [people, setPeople] = useState([]);
+  const [breakTypes, setBreakTypes] = useState([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
   const [selected, setSelected] = useState("");
   const [pin, setPin] = useState("");
   const [verified, setVerified] = useState(false);
@@ -26,7 +36,7 @@ export default function EmployeePortal({ onBack }) {
   const [record, setLocalRecord] = useState({ checkIn: null, checkOut: null });
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0); // re-render so the clock and break timers move
 
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -34,10 +44,12 @@ export default function EmployeePortal({ onBack }) {
   const wrapperRef = useRef(null);
 
   const todayKey = getTodayKey();
+  const employees = useMemo(() => [...new Set(people.map((p) => p.name))], [people]);
+  const me = people.find((p) => p.name === selected);
+  const photoOf = (name) => people.find((p) => p.name === name)?.photoUrl;
 
-  useEffect(() => {
-    getEmployeeNames().then(setEmployees).catch(console.error);
-  }, []);
+  useEffect(() => subscribeEmployees(setPeople), []);
+  useEffect(() => subscribeBreakTypes(setBreakTypes), []);
 
   useEffect(() => {
     const unsub = subscribeConfig(setConfig);
@@ -49,14 +61,16 @@ export default function EmployeePortal({ onBack }) {
     return () => clearInterval(id);
   }, []);
 
+  // Verification is reset only when a different name is picked (or the day changes)
   useEffect(() => {
     setVerified(false);
     setPin("");
     setPinError("");
-    if (selected) {
-      getRecord(todayKey, selected).then(setLocalRecord).catch(console.error);
-    }
-  }, [selected, todayKey, tick]);
+    setPhotoError("");
+    setLocalRecord({});
+    if (!selected) return;
+    return subscribeRecord(todayKey, selected, setLocalRecord);
+  }, [selected, todayKey]);
 
   const filteredEmployees = useMemo(() => {
     if (!search.trim()) return employees;
@@ -90,25 +104,45 @@ export default function EmployeePortal({ onBack }) {
   const handleVerify = async (e) => {
     e.preventDefault();
     setLoading(true);
-    const ok = await verifyEmpId(selected, pin);
+    const ok = await verifyPasskey(selected, pin);
     setLoading(false);
     if (ok) {
       setVerified(true);
       setPinError("");
     } else {
-      setPinError("Incorrect Employee ID. Try again.");
+      setPinError("Incorrect passkey. Try again.");
       setPin("");
     }
   };
 
   const handleCheckIn = async () => {
     await setRecord(todayKey, selected, { checkIn: formatTime() });
-    setLocalRecord(await getRecord(todayKey, selected));
   };
 
   const handleCheckOut = async () => {
-    await setRecord(todayKey, selected, { checkOut: formatTime() });
-    setLocalRecord(await getRecord(todayKey, selected));
+    const time = formatTime();
+    for (const [id, b] of Object.entries(record.breaks || {})) {
+      if (!b.end) await endBreak(todayKey, selected, id, time);
+    }
+    await setRecord(todayKey, selected, { checkOut: time });
+  };
+
+  const handlePhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const problem = !file.type.startsWith("image/") ? "Choose a picture" : checkFile(file);
+    if (problem) return setPhotoError(problem);
+    setPhotoBusy(true);
+    setPhotoError("");
+    try {
+      const up = await uploadFile(file, { name: selected, passkey: pin, kind: "profile", maxSide: 512 });
+      await setEmployeePhoto(me.id, up.url);
+    } catch (err) {
+      setPhotoError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   const canCheckIn = isCheckInWindow(config);
@@ -280,15 +314,7 @@ export default function EmployeePortal({ onBack }) {
                                   : ""
                               }`}
                             >
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white font-bold text-[11px] shadow-sm flex-shrink-0">
-                                {name
-                                  .split(" ")
-                                  .filter(Boolean)
-                                  .map((w) => w[0])
-                                  .join("")
-                                  .slice(0, 2)
-                                  .toUpperCase()}
-                              </div>
+                              <Avatar name={name} src={photoOf(name)} />
                               <span className="font-semibold text-ink text-sm">
                                 {name}
                               </span>
@@ -332,20 +358,21 @@ export default function EmployeePortal({ onBack }) {
                   <span className="w-6 h-6 rounded-full bg-subtle text-muted flex items-center justify-center text-[11px] font-extrabold">
                     2
                   </span>
-                  Enter Your Employee ID
+                  Enter Your Passkey
                 </label>
 
                 <div className="flex flex-col min-[420px]:flex-row gap-2.5">
                   <input
                     type="password"
                     inputMode="numeric"
-                    maxLength={4}
+                    maxLength={6}
+                    aria-label="6-digit passkey"
                     value={pin}
                     onChange={(e) => {
                       setPin(e.target.value.replace(/\D/g, ""));
                       setPinError("");
                     }}
-                    placeholder="••••"
+                    placeholder="••••••"
                     autoFocus
                     className={`flex-1 min-w-0 px-4 py-4 rounded-2xl border-2 bg-surface/90 text-ink text-center tracking-[0.6em] text-2xl font-extrabold focus:outline-none focus:ring-4 transition-all placeholder:tracking-normal placeholder:text-muted placeholder:font-normal ${
                       pinError
@@ -355,9 +382,9 @@ export default function EmployeePortal({ onBack }) {
                   />
                   <button
                     type="submit"
-                    disabled={pin.length !== 4 || loading}
+                    disabled={pin.length !== 6 || loading}
                     className={`px-7 py-4 rounded-2xl font-bold shadow-lg transition-all ${
-                      pin.length === 4
+                      pin.length === 6
                         ? "btn-primary text-white shadow-black/15 hover:shadow-black/15 hover:scale-[1.03] active:scale-[0.98]"
                         : "bg-subtle text-muted cursor-not-allowed"
                     }`}
@@ -380,7 +407,7 @@ export default function EmployeePortal({ onBack }) {
                 )}
 
                 <p className="text-[11px] text-muted pt-1">
-                  Enter the <b>last 4 digits</b> of your Employee ID
+                  Enter your <b>6-digit passkey</b>. Your admin can give it to you.
                 </p>
               </form>
             )}
@@ -391,12 +418,13 @@ export default function EmployeePortal({ onBack }) {
                 {/* Verified badge */}
                 <div className="relative overflow-hidden rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-gradient-to-r from-emerald-50 dark:from-emerald-500/15 via-subtle to-emerald-50 dark:to-emerald-500/15 px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="relative flex-shrink-0">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-lg font-bold shadow-lg shadow-emerald-500/40">
-                        ✓
-                      </div>
-                      <span className="absolute inset-0 rounded-2xl border-2 border-emerald-400 animate-ping opacity-30" />
-                    </div>
+                    <label className="relative shrink-0 cursor-pointer group focus-within:ring-2 focus-within:ring-gold rounded-full" title="Change profile photo">
+                      <Avatar name={selected} src={me?.photoUrl} size="w-16 h-16 text-lg" />
+                      <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-gold text-white flex items-center justify-center group-hover:scale-110 transition">
+                        <Icon name={photoBusy ? "clock" : "upload"} className={`w-4 h-4 ${photoBusy ? "animate-spin" : ""}`} />
+                      </span>
+                      <input type="file" accept="image/*" onChange={handlePhoto} disabled={photoBusy} className="sr-only" aria-label="Upload profile photo" />
+                    </label>
                     <div className="min-w-0">
                       <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-bold uppercase tracking-[0.15em]">
                         Verified Identity
@@ -407,6 +435,8 @@ export default function EmployeePortal({ onBack }) {
                     </div>
                   </div>
                 </div>
+
+                {photoError && <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-300">{photoError}</p>}
 
                 {/* Status cards */}
                 <div className="grid grid-cols-2 gap-3">
@@ -470,6 +500,9 @@ export default function EmployeePortal({ onBack }) {
                   </div>
                 )}
 
+                <BreakPanel date={todayKey} employee={selected} record={record} types={breakTypes} />
+                <DailyUpdate date={todayKey} employee={selected} passkey={pin} />
+
                 {/* Windows */}
                 <div className="bg-subtle/50 border border-line rounded-2xl p-5">
                   <div className="text-[10px] font-bold text-ink uppercase tracking-[0.15em] mb-3 flex items-center gap-2">
@@ -518,7 +551,7 @@ export default function EmployeePortal({ onBack }) {
         {/* Footer */}
         <p className="text-center text-xs text-muted mt-6 flex items-center justify-center gap-1.5">
           <Icon name="lock" />
-          Securely verified with Employee ID
+          Verified with your 6-digit passkey
         </p>
       </div>
     </div>

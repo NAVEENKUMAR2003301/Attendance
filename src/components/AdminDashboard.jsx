@@ -17,17 +17,25 @@ import {
   dedupeEmployees,
   removeDuplicateEmployees,
   getUniquePocs,
+  subscribeBreakTypes,
+  updatePasskey,
+  newPasskey,
 } from "../utils/storage";
 import { prettyTime } from "../utils/timeUtils";
 import { exportToExcel, importFromExcel } from "../utils/excelUtils";
 import AddEmployeeModal from "./AddEmployeeModal";
 import TimeSettingsModal from "./TimeSettingsModal";
-import CleanupModal from "./CleanupModal";
+import BreakSettingsModal from "./BreakSettingsModal";
+import UpdatesModal from "./UpdatesModal";
+import RetentionBanner from "./RetentionBanner";
+import Avatar from "./Avatar";
+import { computeDay, formatMins } from "../utils/hours";
+import { formatTime } from "../utils/timeUtils";
 import ExportRangeModal from "./ExportRangeModal";
 import EmployeeReportModal from "./EmployeeReportModal";
 import StatDetailsModal from "./StatDetailsModal";
 
-export default function AdminDashboard({ onBack }) {
+export default function AdminDashboard({ onBack, password }) {
   const [employees, setEmployees] = useState([]);
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [date, setDate] = useState(getTodayKey());
@@ -35,7 +43,9 @@ export default function AdminDashboard({ onBack }) {
   const [allAttendance, setAllAttendance] = useState({});
   const [showAdd, setShowAdd] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [showCleanup, setShowCleanup] = useState(false);
+  const [showBreaks, setShowBreaks] = useState(false);
+  const [showUpdates, setShowUpdates] = useState(false);
+  const [breakTypes, setBreakTypes] = useState([]);
   const [showExport, setShowExport] = useState(false);
   const [reportEmployee, setReportEmployee] = useState(null);
   const [statFilter, setStatFilter] = useState(null);
@@ -45,6 +55,8 @@ export default function AdminDashboard({ onBack }) {
   const [toast, setToast] = useState("");
   const [search, setSearch] = useState("");
   const fileRef = useRef();
+
+  useEffect(() => subscribeBreakTypes(setBreakTypes), []);
 
   useEffect(() => {
     const u1 = subscribeEmployees(setEmployees);
@@ -233,6 +245,8 @@ export default function AdminDashboard({ onBack }) {
           </div>
         )}
 
+        <RetentionBanner password={password} />
+
         {/* ============ STAT CARDS ============ */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-4 [&>*]:animate-rise [&>*:nth-child(2)]:[animation-delay:80ms] [&>*:nth-child(3)]:[animation-delay:160ms] [&>*:nth-child(4)]:[animation-delay:240ms]">
           <StatCard
@@ -348,12 +362,8 @@ export default function AdminDashboard({ onBack }) {
               label="Export"
               color="from-brand to-brand2"
             />
-            <ToolbarButton
-              onClick={() => setShowCleanup(true)}
-              icon={<Icon name="trash" />}
-              label="Clean"
-              color="from-rose-500 to-rose-700"
-            />
+            <ToolbarButton onClick={() => setShowBreaks(true)} icon={<Icon name="clock" />} label="Breaks" />
+            <ToolbarButton onClick={() => setShowUpdates(true)} icon={<Icon name="chart" />} label="Updates" />
             {duplicateList.length > 0 && (
               <ToolbarButton
                 onClick={handleRemoveDupes}
@@ -404,6 +414,9 @@ export default function AdminDashboard({ onBack }) {
                     Employee ID
                   </th>
                   <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
+                    Passkey
+                  </th>
+                  <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
                     POC
                   </th>
                   <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
@@ -411,6 +424,9 @@ export default function AdminDashboard({ onBack }) {
                   </th>
                   <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
                     Check Out
+                  </th>
+                  <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
+                    Work time
                   </th>
                   <th className="px-4 py-4 text-xs font-bold uppercase tracking-wider">
                     Status
@@ -424,6 +440,7 @@ export default function AdminDashboard({ onBack }) {
                 {filtered.map((empObj, i) => {
                   const emp = empObj.name;
                   const rec = dayData[emp] || {};
+                  const hours = computeDay(rec, date === getTodayKey() ? formatTime() : undefined);
                   const status =
                     rec.checkIn && rec.checkOut
                       ? "Present"
@@ -447,15 +464,7 @@ export default function AdminDashboard({ onBack }) {
                       </td>
                       <td className="px-4 py-4 wide">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand to-brand2 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-                            {emp
-                              .split(" ")
-                              .filter(Boolean)
-                              .map((w) => w[0])
-                              .join("")
-                              .slice(0, 2)
-                              .toUpperCase()}
-                          </div>
+                          <Avatar name={emp} src={empObj.photoUrl} />
                           <span className="font-semibold text-ink">
                             {emp}
                           </span>
@@ -492,6 +501,24 @@ export default function AdminDashboard({ onBack }) {
                             <Icon name="edit" className="inline w-3.5 h-3.5" />
                           </span>
                         </button>
+                      </td>
+
+                      <td data-label="Passkey" className="px-4 py-4">
+                        <span className="inline-flex items-center gap-1.5">
+                          <code className="font-mono text-sm font-bold text-ink tracking-wider">{empObj.passkey || "—"}</code>
+                          <button
+                            title="Create a new passkey"
+                            aria-label={`Create a new passkey for ${emp}`}
+                            onClick={async () => {
+                              if (!window.confirm(`Create a new passkey for ${emp}? The old one stops working.`)) return;
+                              await updatePasskey(empObj.id, newPasskey());
+                              showToast(`New passkey created for ${emp}`);
+                            }}
+                            className="w-7 h-7 rounded-lg bg-subtle text-goldink"
+                          >
+                            <Icon name="edit" />
+                          </button>
+                        </span>
                       </td>
 
                       <td data-label="POC" className="px-4 py-4">
@@ -600,6 +627,12 @@ export default function AdminDashboard({ onBack }) {
                         )}
                       </td>
 
+                      <td data-label="Work time" className="px-4 py-4 text-sm tabular-nums">
+                        <div className="font-bold text-ink">{rec.checkIn ? formatMins(hours.net) : "—"}</div>
+                        {hours.breakMins > 0 && <div className="text-xs text-muted">Break {formatMins(hours.breakMins)}</div>}
+                        {hours.overMins > 0 && <div className="text-xs font-semibold text-rose-600 dark:text-rose-300">{formatMins(hours.overMins)} over limit</div>}
+                      </td>
+
                       <td data-label="Status" className="px-4 py-4">
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badge}`}
@@ -634,7 +667,7 @@ export default function AdminDashboard({ onBack }) {
 
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan="8" className="wide text-center py-12 text-muted">
+                    <td colSpan="10" className="wide text-center py-12 text-muted">
                       <div className="mb-2 opacity-60"><Icon name="search" className="w-10 h-10" /></div>
                       <div className="font-semibold">
                         {uniqueEmployees.length === 0
@@ -699,15 +732,10 @@ export default function AdminDashboard({ onBack }) {
         />
       )}
 
-      {showCleanup && (
-        <CleanupModal
-          onClose={() => setShowCleanup(false)}
-          onDone={(count) => {
-            showToast(
-              count > 0 ? `Deleted ${count} old date(s)` : "Nothing to clean"
-            );
-          }}
-        />
+      {showBreaks && <BreakSettingsModal types={breakTypes} onClose={() => setShowBreaks(false)} />}
+
+      {showUpdates && (
+        <UpdatesModal initialDate={date} employees={uniqueEmployees} onClose={() => setShowUpdates(false)} />
       )}
 
       {/* ============ TOAST ============ */}

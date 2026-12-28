@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { setRecord } from "./storage";
 import { prettyTime } from "./timeUtils";
+import { computeDay, formatMins } from "./hours";
 
 // Format "2026-09-29" → "29-Sep-2026"
 const prettyDate = (dateKey) => {
@@ -13,7 +14,17 @@ const prettyDate = (dateKey) => {
   return `${d}-${months[Number(m) - 1]}-${y}`;
 };
 
-// ---------- Single-day export (unchanged) ----------
+const hourColumns = (rec) => {
+  const day = computeDay(rec);
+  return {
+    "Total Time": formatMins(day.gross),
+    "Break Time": formatMins(day.breakMins),
+    "Work Time": formatMins(day.net),
+    "Over Break Limit": day.overMins ? formatMins(day.overMins) : "",
+  };
+};
+
+// ---------- Single-day export ----------
 export const exportToExcel = (dateKey, employees, attendance) => {
   const dayData = attendance || {};
 
@@ -24,9 +35,10 @@ export const exportToExcel = (dateKey, employees, attendance) => {
       Date: dateKey,
       "Date (Pretty)": prettyDate(dateKey),
       Employee: emp,
-      PIN: empObj.pin || "",
+      "Employee ID": empObj.empId || "",
       "Check In": prettyTime(rec.checkIn),
       "Check Out": prettyTime(rec.checkOut),
+      ...hourColumns(rec),
       Status:
         rec.checkIn && rec.checkOut
           ? "Present"
@@ -39,7 +51,7 @@ export const exportToExcel = (dateKey, employees, attendance) => {
   const ws = XLSX.utils.json_to_sheet(rows);
   ws["!cols"] = [
     { wch: 12 }, { wch: 14 }, { wch: 28 }, { wch: 8 },
-    { wch: 12 }, { wch: 12 }, { wch: 10 },
+    { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 16 }, { wch: 10 },
   ];
 
   const wb = XLSX.utils.book_new();
@@ -70,9 +82,10 @@ export const exportRangeToExcel = (
         Date: dateKey,
         "Date (Pretty)": prettyDate(dateKey),
         Employee: emp,
-        PIN: empObj.pin || "",
+        "Employee ID": empObj.empId || "",
         "Check In": prettyTime(rec.checkIn),
         "Check Out": prettyTime(rec.checkOut),
+        ...hourColumns(rec),
         Status:
           rec.checkIn && rec.checkOut
             ? "Present"
@@ -92,7 +105,7 @@ export const exportRangeToExcel = (
   const ws = XLSX.utils.json_to_sheet(rows);
   ws["!cols"] = [
     { wch: 12 }, { wch: 14 }, { wch: 28 }, { wch: 8 },
-    { wch: 12 }, { wch: 12 }, { wch: 10 },
+    { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 16 }, { wch: 10 },
   ];
 
   const wb = XLSX.utils.book_new();
@@ -102,41 +115,6 @@ export const exportRangeToExcel = (
   XLSX.writeFile(wb, filename);
 
   return { rows: rows.length, filename };
-};
-
-// ---------- Backup export (for cleanup) ----------
-export const exportHistoryBackup = (allAttendance) => {
-  const rows = [];
-  Object.entries(allAttendance || {}).forEach(([dateKey, dayData]) => {
-    Object.entries(dayData || {}).forEach(([emp, rec]) => {
-      if (!rec.checkIn && !rec.checkOut) return;
-      rows.push({
-        Date: dateKey,
-        "Date (Pretty)": prettyDate(dateKey),
-        Employee: emp,
-        "Check In": prettyTime(rec.checkIn),
-        "Check Out": prettyTime(rec.checkOut),
-        Status:
-          rec.checkIn && rec.checkOut
-            ? "Present"
-            : rec.checkIn
-            ? "Working"
-            : "Absent",
-      });
-    });
-  });
-
-  rows.sort((a, b) => a.Date.localeCompare(b.Date));
-
-  const ws = XLSX.utils.json_to_sheet(rows);
-  ws["!cols"] = [
-    { wch: 12 }, { wch: 14 }, { wch: 28 },
-    { wch: 12 }, { wch: 12 }, { wch: 10 },
-  ];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Backup");
-  const stamp = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `attendance-backup-${stamp}.xlsx`);
 };
 
 // ---------- Import (unchanged) ----------

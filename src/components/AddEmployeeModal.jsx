@@ -273,7 +273,7 @@ export default function AddEmployeeModal({
                     </button>
                   </div>
                   <p className="text-[11px] text-muted mt-1.5">
-                    Employee enters their ID to check in
+                    A 6-digit passkey is created automatically
                   </p>
                 </div>
 

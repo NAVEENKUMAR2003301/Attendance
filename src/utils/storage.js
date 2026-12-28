@@ -1,6 +1,7 @@
 import { ref, get, set, update, onValue } from "firebase/database";
 import { db } from "../firebase";
 import { DEFAULT_EMPLOYEES } from "../data/employees";
+import { computeDay } from "./hours";
 
 // ============ FIREBASE-SAFE KEY ENCODING ============
 // Firebase keys can't contain: . # $ [ ]
@@ -34,44 +35,10 @@ export const DEFAULT_CONFIG = {
   checkOutEnd: "18:45",
 };
 
-// ============ CLEANUP ============
-export const RETENTION_DAYS = 90;
-
-export const dateKeyDaysAgo = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
-export const getExpiredDateKeys = async () => {
-  const snap = await get(ref(db, "attendance"));
-  const val = snap.val() || {};
-  const cutoff = dateKeyDaysAgo(RETENTION_DAYS);
-  return Object.keys(val).filter((k) => k < cutoff);
-};
-
-export const deleteAttendanceDate = async (dateKey) => {
-  await set(ref(db, `attendance/${dateKey}`), null);
-  console.log("🗑 Deleted attendance for", dateKey);
-};
-
-export const cleanupOldAttendance = async () => {
-  const expired = await getExpiredDateKeys();
-  if (expired.length === 0) {
-    console.log("✅ No expired records to clean");
-    return { deleted: 0, dates: [] };
-  }
-  for (const dateKey of expired) {
-    await deleteAttendanceDate(dateKey);
-  }
-  console.log(`✅ Cleaned ${expired.length} old dates`);
-  return { deleted: expired.length, dates: expired };
-};
-
-export const previewOldAttendance = async () => getExpiredDateKeys();
+// ============ DATES ============
+// Local calendar date. toISOString() would give yesterday before 5:30 am in India.
+export const localDateKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export const getAllAttendance = async () => {
   const snap = await get(ref(db, "attendance"));
@@ -132,6 +99,7 @@ export const seedEmployeesIfEmpty = async () => {
       name: emp.name,
       empId: emp.empId,
       poc: emp.poc || "",
+      passkey: newPasskey(),
     };
   });
   await set(ref(db, "employees"), payload);
@@ -150,6 +118,8 @@ export const subscribeEmployees = (callback) => {
         name: data.name,
         empId: data.empId,
         poc: data.poc || "",
+        passkey: data.passkey || "",
+        photoUrl: data.photoUrl || "",
       }));
       callback(arr);
     },
@@ -183,6 +153,7 @@ export const addEmployee = async (name, empId, poc) => {
     name: trimmed,
     empId: nextId,
     poc: (poc || "").trim(),
+    passkey: newPasskey(),
   });
 };
 
@@ -198,15 +169,34 @@ export const updateEmployeePoc = async (id, newPoc) => {
   await update(ref(db, `employees/${id}`), { poc: (newPoc || "").trim() });
 };
 
-export const verifyEmpId = async (name, enteredDigits) => {
+export function newPasskey() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, "0");
+}
+
+// Gives every existing employee a 6-digit passkey the first time
+export const ensurePasskeys = async () => {
   const snap = await get(ref(db, "employees"));
-  const val = snap.val() || {};
-  return Object.values(val).some((e) => {
-    if (e.name !== name) return false;
-    if (!e.empId) return false;
-    const last4 = String(e.empId).slice(-4);
-    return last4 === String(enteredDigits);
+  const patch = {};
+  Object.entries(snap.val() || {}).forEach(([id, e]) => {
+    if (!/^\d{6}$/.test(e.passkey || "")) patch[`${id}/passkey`] = newPasskey();
   });
+  if (Object.keys(patch).length) await update(ref(db, "employees"), patch);
+};
+
+export const updatePasskey = async (id, passkey) => {
+  await update(ref(db, `employees/${id}`), { passkey });
+};
+
+export const setEmployeePhoto = async (id, photoUrl) => {
+  await update(ref(db, `employees/${id}`), { photoUrl });
+};
+
+export const verifyPasskey = async (name, entered) => {
+  const snap = await get(ref(db, "employees"));
+  return Object.values(snap.val() || {}).some(
+    (e) => e.name === name && e.passkey && e.passkey === String(entered)
+  );
 };
 
 export const generateNextEmpId = (existingVal) => {
@@ -328,6 +318,11 @@ export const getRecord = async (dateKey, employee) => {
   return snap.val() || { checkIn: null, checkOut: null };
 };
 
+export const subscribeRecord = (dateKey, employee, callback) =>
+  onValue(ref(db, `attendance/${dateKey}/${encodeKey(employee)}`), (snap) =>
+    callback(snap.val() || {})
+  );
+
 export const subscribeAllAttendance = (callback) => {
   const r = ref(db, "attendance");
   return onValue(
@@ -351,15 +346,6 @@ export const subscribeAllAttendance = (callback) => {
 };
 
 // ============ EMPLOYEE REPORT HELPERS ============
-export const computeHours = (checkIn, checkOut) => {
-  if (!checkIn || !checkOut) return 0;
-  const [h1, m1] = checkIn.split(":").map(Number);
-  const [h2, m2] = checkOut.split(":").map(Number);
-  const mins = h2 * 60 + m2 - (h1 * 60 + m1);
-  if (mins <= 0) return 0;
-  return +(mins / 60).toFixed(2);
-};
-
 export const getEmployeeReport = (
   allAttendance,
   employeeName,
@@ -373,12 +359,13 @@ export const getEmployeeReport = (
     const rec = dayData?.[employeeName];
     if (!rec) return;
 
-    const hours = computeHours(rec.checkIn, rec.checkOut);
+    const day = computeDay(rec);
     rows.push({
       date: dateKey,
       checkIn: rec.checkIn,
       checkOut: rec.checkOut,
-      hours,
+      hours: +(day.net / 60).toFixed(2),
+      breakMins: day.breakMins,
       status:
         rec.checkIn && rec.checkOut
           ? "Present"
@@ -400,8 +387,8 @@ export const getWeekRange = () => {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
   return {
-    from: monday.toISOString().slice(0, 10),
-    to: sunday.toISOString().slice(0, 10),
+    from: localDateKey(monday),
+    to: localDateKey(sunday),
   };
 };
 
@@ -410,8 +397,8 @@ export const getMonthRange = () => {
   const first = new Date(now.getFullYear(), now.getMonth(), 1);
   const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return {
-    from: first.toISOString().slice(0, 10),
-    to: last.toISOString().slice(0, 10),
+    from: localDateKey(first),
+    to: localDateKey(last),
   };
 };
 
@@ -420,7 +407,96 @@ export const getLast30DaysRange = () => {
   const from = new Date();
   from.setDate(from.getDate() - 29);
   return {
-    from: from.toISOString().slice(0, 10),
-    to: to.toISOString().slice(0, 10),
+    from: localDateKey(from),
+    to: localDateKey(to),
   };
+};
+// ============ BREAKS ============
+const DEFAULT_BREAKS = {
+  beforeLunch: { name: "Break before lunch", minutes: 15, order: 1 },
+  afterLunch: { name: "Break after lunch", minutes: 15, order: 2 },
+};
+
+export const seedBreaksIfNeeded = async () => {
+  const flag = await get(ref(db, "meta/breaksSeeded"));
+  if (flag.exists()) return; // admin may delete every break, so seed only once
+  await set(ref(db, "breakTypes"), DEFAULT_BREAKS);
+  await set(ref(db, "meta/breaksSeeded"), true);
+};
+
+export const subscribeBreakTypes = (callback) =>
+  onValue(ref(db, "breakTypes"), (snap) =>
+    callback(
+      Object.entries(snap.val() || {})
+        .map(([id, b]) => ({ id, ...b }))
+        .sort((a, b) => (a.order || 0) - (b.order || 0))
+    )
+  );
+
+export const saveBreakType = async (id, { name, minutes, order }) => {
+  const key = id || String(Date.now());
+  await set(ref(db, `breakTypes/${key}`), { name, minutes, order: order || Date.now() });
+};
+
+export const deleteBreakType = async (id) => set(ref(db, `breakTypes/${id}`), null);
+
+const breakPath = (date, employee, id) =>
+  `attendance/${date}/${encodeKey(employee)}/breaks/${id}`;
+
+export const startBreak = async (date, employee, type, time) =>
+  set(ref(db, breakPath(date, employee, type.id)), {
+    name: type.name,
+    limit: type.minutes,
+    start: time,
+  });
+
+export const endBreak = async (date, employee, id, time) =>
+  update(ref(db, breakPath(date, employee, id)), { end: time });
+
+// ============ DAILY WORK UPDATES ============
+export const addUpdate = async (date, employee, entry) =>
+  set(ref(db, `updates/${date}/${encodeKey(employee)}/${Date.now()}`), entry);
+
+const decodeDay = (day) => {
+  const out = {};
+  Object.entries(day || {}).forEach(([k, v]) => {
+    out[decodeKey(k)] = Object.values(v);
+  });
+  return out;
+};
+
+export const subscribeUpdates = (date, callback) =>
+  onValue(ref(db, `updates/${date}`), (snap) => callback(decodeDay(snap.val())));
+
+export const getAllUpdates = async () => {
+  const val = (await get(ref(db, "updates"))).val() || {};
+  return Object.fromEntries(Object.entries(val).map(([d, day]) => [d, decodeDay(day)]));
+};
+
+// ============ 3-MONTH DELETE CYCLE ============
+export const CYCLE_DAYS = 90;
+
+export const ensureCycle = async () => {
+  const snap = await get(ref(db, "meta/cycleStart"));
+  if (snap.exists()) return;
+  const dates = Object.keys((await get(ref(db, "attendance"))).val() || {}).sort();
+  await set(ref(db, "meta/cycleStart"), dates[0] || localDateKey());
+};
+
+export const subscribeCycle = (callback) =>
+  onValue(ref(db, "meta/cycleStart"), (snap) => {
+    if (!snap.val()) return;
+    const [y, m, d] = snap.val().split("-").map(Number);
+    const deleteOn = new Date(y, m - 1, d + CYCLE_DAYS);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysLeft = Math.round((deleteOn - today) / 86400000);
+    callback({ start: snap.val(), deleteOn, daysLeft, due: daysLeft <= 0 });
+  });
+
+// Keeps employees, photos, break settings and time windows
+export const deleteCycleData = async () => {
+  await set(ref(db, "attendance"), null);
+  await set(ref(db, "updates"), null);
+  await set(ref(db, "meta/cycleStart"), localDateKey());
 };

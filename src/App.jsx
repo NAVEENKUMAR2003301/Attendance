@@ -10,7 +10,9 @@ import Footer from "./components/Footer";
 import {
   seedEmployeesIfEmpty,
   seedConfigIfEmpty,
-  cleanupOldAttendance,
+  ensurePasskeys,
+  seedBreaksIfNeeded,
+  ensureCycle,
 } from "./utils/storage";
 
 const PAGES = {
@@ -20,11 +22,10 @@ const PAGES = {
   ADMIN_DASH: "adminDash",
 };
 
-const LAST_CLEANUP_KEY = "lastCleanup";
-
 export default function App() {
   const [page, setPage] = useState(PAGES.ROLE);
   const [booting, setBooting] = useState(true);
+  const [adminPassword, setAdminPassword] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -32,18 +33,9 @@ export default function App() {
         await seedEmployeesIfEmpty();
         await seedConfigIfEmpty();
 
-        const today = new Date().toISOString().slice(0, 10);
-        const lastClean = localStorage.getItem(LAST_CLEANUP_KEY);
-
-        if (lastClean !== today) {
-          const result = await cleanupOldAttendance();
-          localStorage.setItem(LAST_CLEANUP_KEY, today);
-          if (result.deleted > 0) {
-            console.log(
-              `🧹 Auto-cleanup deleted ${result.deleted} old date(s)`
-            );
-          }
-        }
+        await ensurePasskeys();
+        await seedBreaksIfNeeded();
+        await ensureCycle();
 
         console.log("🎉 Boot complete");
       } catch (err) {
@@ -81,11 +73,14 @@ export default function App() {
         {page === PAGES.EMPLOYEE && <EmployeePortal onBack={goHome} />}
         {page === PAGES.ADMIN_LOGIN && (
           <AdminLogin
-            onSuccess={() => setPage(PAGES.ADMIN_DASH)}
+            onSuccess={(pwd) => {
+              setAdminPassword(pwd);
+              setPage(PAGES.ADMIN_DASH);
+            }}
             onBack={goHome}
           />
         )}
-        {page === PAGES.ADMIN_DASH && <AdminDashboard onBack={goHome} />}
+        {page === PAGES.ADMIN_DASH && <AdminDashboard onBack={goHome} password={adminPassword} />}
         <Footer />
       </div>
     </RoyalBackground>

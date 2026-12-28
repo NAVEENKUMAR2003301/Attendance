@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import Icon from "./Icon";
 import { exportRangeToExcel } from "../utils/excelUtils";
+import { localDateKey } from "../utils/storage";
 
 export default function ExportRangeModal({ employees, allAttendance, onClose }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateKey();
   const [fromDate, setFromDate] = useState(today);
   const [toDate, setToDate] = useState(today);
   const [working, setWorking] = useState(false);
@@ -13,8 +14,8 @@ export default function ExportRangeModal({ employees, allAttendance, onClose }) 
     const to = new Date();
     const from = new Date();
     from.setDate(from.getDate() - (days - 1));
-    setFromDate(from.toISOString().slice(0, 10));
-    setToDate(to.toISOString().slice(0, 10));
+    setFromDate(localDateKey(from));
+    setToDate(localDateKey(to));
   };
 
   const setAll = () => {

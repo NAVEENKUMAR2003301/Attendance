@@ -21,4 +21,3 @@ export const DEFAULT_EMPLOYEES = [
   { name: "Bommu Bala murali krishna", empId: "1020", poc: "Anita" },
 ];
 
-export const ADMIN_PASSWORD = "admin123";

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ADMIN_PASSWORD } from "../data/employees";
+import { callApi } from "../utils/api";
 import Icon from "./Icon";
 
 export default function AdminLogin({ onSuccess, onBack }) {
@@ -7,12 +7,13 @@ export default function AdminLogin({ onSuccess, onBack }) {
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (pwd === ADMIN_PASSWORD) {
-      onSuccess();
-    } else {
-      setError("Incorrect password");
+    try {
+      await callApi("admin-login", { password: pwd });
+      onSuccess(pwd);
+    } catch (err) {
+      setError(err.message);
       setShake(true);
       setTimeout(() => setShake(false), 500);
       setPwd("");
